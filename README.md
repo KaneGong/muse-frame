@@ -16,7 +16,7 @@ From Home, upload a portrait to extract a seven-view outfit board, an empty-hand
 | --- | --- |
 | Apple Silicon Mac DMG | Drag Muse Frame into Applications. The Mac app is ad-hoc signed and unnotarized. Requires macOS 12 or later. |
 | Windows x64 Setup.exe | Double-click the installer and launch from Start. The installer is unsigned. |
-| Agent plugin | The DSH community registry accepted the Muse Frame planner. Install the reviewed archive or the standalone release TGZ. See the [agent guide](docs/agent-plugins.md). |
+| Agent plugin | DSH plugin 0.8.0 includes a studio panel for provider connection, photo uploads and three reference galleries. See the [installation and usage guide](docs/agent-plugins.md). |
 
 Both desktop packages include their runtime. OS security policies can restrict new downloads. Review image and dependency notices before redistributing. [Release notes](RELEASE_NOTES.md).
 
