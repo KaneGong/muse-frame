@@ -1,7 +1,7 @@
 {
   "name": "muse-frame-shot-planner",
-  "description": "Prepare an importable Muse Frame portrait shot plan in DeepSeek Harness",
-  "version": "0.6.0",
+  "description": "Draft portrait shot plans and prompts for outfit, pose and environment references in Muse Frame",
+  "version": "0.7.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/KaneGong/muse-frame.git",

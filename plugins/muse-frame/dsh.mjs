@@ -9,7 +9,7 @@ const locator = new URL('SKILL.md', directory);
 const skill = {
   name: 'shot-planner',
   provider: name,
-  description: 'Prepare a Muse Frame portrait shot plan to import into the desktop studio.',
+  description: 'Draft a portrait shot plan or an outfit, pose or environment extraction prompt for Muse Frame.',
   invocation: {modelInvocable: true, userInvocable: true},
   source: 'bundled',
   resourceBase: {kind: 'directory', path: fileURLToPath(directory)},

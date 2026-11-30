@@ -1,9 +1,21 @@
 ---
 name: shot-planner
-description: Prepare a portable Muse Frame portrait shot plan when someone asks for a Muse Frame shoot, a portrait shot list to import, or a revision of such a plan.
+description: Prepare an importable Muse Frame portrait shot plan or draft a prompt to extract an outfit, pose or environment reference from a portrait in Muse Frame.
 ---
 
-Use the user's language. Turn their brief into a named, ordered portrait series. Respect their stated identity, wardrobe, framing, setting and exclusions. Keep each subject's references in a separate project. Ask one question only when a missing choice would materially change the plan.
+Use the user's language. For a reference extraction request, give a ready-to-paste prompt tailored to the requested reference and the desktop steps below. For a shot plan, use the plan format below.
+
+## Reference extraction in Muse Frame 0.7+
+
+- **Outfit.** Ask for one seven-view fashion portfolio board showing only garments, shoes, bags and accessories present in the photo. Include hosiery only when worn. Preserve cut, hem length and fabric. Use a main front view plus smaller views of construction, texture and drape. Exclude the person and the surroundings.
+- **Pose.** Ask for a faceless, empty-handed mannequin line drawing on plain white. Preserve head direction, body angles, weight distribution and contact points. Relax fingers around removed items. Omit clothing details, background architecture, stairs and rails. A faint simplified chair may indicate necessary seated support. When reusing the pose, adapt its contacts to supports visible in the target environment.
+- **Environment.** Ask for one empty photograph with the original framing and perspective. Remove people, their belongings and their reflections or cast shadows. Keep fixed furniture and objects belonging to the setting. Fill hidden surfaces from visible edges, textures and light direction.
+- Tell the user to open the corresponding **Extract … reference** action on Home, choose the source photo, review the prompt and model, and confirm one generation. They can save the selected result to the matching local gallery and select it in a later shoot. Image generation and gallery writes take place in the desktop studio.
+- If the request is only for a reference, finish with the prompt and desktop steps. If both a plan and a reference are requested, put the extraction prompt outside the plan JSON.
+
+## Shot plan
+
+Turn their brief into a named, ordered portrait series. Respect their stated identity, wardrobe, framing, setting and exclusions. Keep each subject's references in a separate project. Ask one question only when a missing choice would materially change the plan.
 
 Show the title, number of shots and one line per shot. Supply a UTF-8 JSON file named muse-frame-plan.json when file creation is available. Otherwise give a single JSON block the user can copy. Use this contract:
 

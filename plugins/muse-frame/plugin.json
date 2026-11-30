@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "muse-frame",
-  "version": "0.6.1",
-  "description": "Prepare a portrait shot list to review and import in the Muse Frame desktop studio.",
+  "version": "0.7.0",
+  "description": "Draft portrait shot lists and prompts for extracting outfit, pose and environment references in Muse Frame.",
   "author": {
     "name": "KaneGong",
     "url": "https://github.com/KaneGong"
@@ -20,21 +20,22 @@
     "com.openai": {
       "interface": {
         "displayName": "Muse Frame",
-        "shortDescription": "Plan a portrait shoot",
-        "longDescription": "Plan a portrait series from a brief. Choose framing, lighting and wardrobe continuity, then revise individual shots in the conversation. Get an ordered shot list and a plan you can import into the Muse Frame desktop studio. The planner works with text in your chat. Photos, project storage and optional image generation are handled separately in the desktop studio.",
+        "shortDescription": "Plan portraits and prepare references",
+        "longDescription": "Plan a portrait series from a brief. Choose framing, lighting and wardrobe continuity, then revise individual shots in the conversation. Get an ordered shot list and a plan you can import into the Muse Frame desktop studio. Ask for an extraction prompt to turn a portrait into a seven-view outfit board, an empty-handed pose drawing or an empty environment in Muse Frame. Photos, project storage and optional image generation are handled separately in the desktop studio.",
         "developerName": "KaneGong",
         "category": "Productivity",
         "capabilities": [
           "Draft a shot list",
           "Revise individual shots",
-          "Export a studio plan"
+          "Export a studio plan",
+          "Draft a reference extraction prompt"
         ],
         "websiteURL": "https://github.com/KaneGong/muse-frame",
         "supportURL": "https://github.com/KaneGong/muse-frame/issues",
         "privacyPolicyURL": "https://github.com/KaneGong/muse-frame/blob/main/docs/en/privacy.md",
         "defaultPrompt": [
           "Plan three rainy street portraits for Muse Frame.",
-          "Turn my brief into a five-shot studio portrait series.",
+          "Help me extract just the seated pose from a portrait taken on stairs.",
           "Revise the second shot to use window light."
         ],
         "brandColor": "#324C3A",
@@ -45,11 +46,11 @@
         "commerce": false
       },
       "publication": {
-        "release_notes": "First directory submission of the Muse Frame portrait shot planner.",
+        "release_notes": "Adds prompts and desktop handoff for extracting outfit, pose and environment references.",
         "translations": {
           "zh-CN": {
-            "subtitle": "编排可导入工作台的人像镜头",
-            "description": "从一句拍摄需求开始，规划 1 至 12 个镜头。在对话中调整构图、光线与服装连贯性，获得可读镜头清单和可导入 Muse Frame 的拍摄计划。参考照片、项目保存与可选的平台生图在桌面工作台完成。"
+            "subtitle": "编排人像镜头，准备参考图提取提示词",
+            "description": "从一句拍摄需求开始，规划 1 至 12 个镜头。在对话中调整构图、光线与服装连贯性，获得可读镜头清单和可导入 Muse Frame 的拍摄计划。也可准备服装展示板、空手姿态线稿或无人环境图的提取提示词，在桌面工作台确认生成并存入对应图库。"
           }
         }
       }
