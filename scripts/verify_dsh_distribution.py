@@ -1,0 +1,123 @@
+"""Exercise the published plugin with DSH's own runtime on a clean CI worker."""
+import argparse
+import base64
+from contextlib import ExitStack
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import urllib.request
+
+VERSION = "0.2.2-rc.5"
+PAYLOADS = {
+    "Darwin": ("mac-arm64", "zip", "b8IeYHgM1ROXNspHpCkgEgPCqo1ZXOke8A05Utk5xy5yCLyBftHNbLQgngpAC6dZ5BPsow8ci+96OhKtgIInEQ=="),
+    "Windows": ("win-x64", "exe", "fuoQRNZstCSpgmXpmrUrEtx4+dQ0VJg0zkBtMBFqP8E772upeG6Wx3aR+3D2mD57QGCqa+S7u8h5l1x1l6SxIg=="),
+}
+
+
+def official_resources(root):
+    system = platform.system()
+    target, ext, digest = PAYLOADS[system]
+    name = f"deepseek-harness-{VERSION}-{target}.{ext}"
+    source = f"https://download.deepseek.com/dsh-desk/bin/{target}/stable/{name}"
+    archive = root / name
+    # curl retries intermittent CDN errors. No private headers are used.
+    subprocess.run(["curl", "--fail", "--location", "--silent", "--show-error", "--retry", "3",
+                    "--max-time", "240", "-o", str(archive), source], check=True)
+    with archive.open("rb") as stream:
+        if hashlib.file_digest(stream, "sha512").digest() != base64.b64decode(digest):
+            raise ValueError("Official DSH archive did not match the release-feed checksum")
+    unpack = root / "desktop"
+    if system == "Darwin":
+        subprocess.run(["ditto", "-x", "-k", str(archive), str(unpack)], check=True)
+    else:
+        subprocess.run(["7z", "x", "-y", "-bso0", "-bsp0", str(archive), "-o" + str(unpack)], check=True)
+        nested = list(unpack.rglob("app-64.7z"))
+        if nested:
+            subprocess.run(["7z", "x", "-y", "-bso0", "-bsp0", str(nested[0]), "-o" + str(unpack)], check=True)
+    marker, = [f for f in unpack.rglob("runtime.json") if f.parent.name == "primary-runtime"]
+    resources = marker.parents[2]
+    return resources
+
+
+def cli(resources):
+    if platform.system() == "Darwin":
+        return [str(resources / "runtime/cli/bin/dsh")]
+    # This is the same Electron-as-Node entry shipped in the desktop CLI wrapper.
+    executable = resources.parent / "DeepSeek Harness.exe"
+    return [str(executable), "--expose-internals",
+            str(resources / "app.asar/dsh/node_modules/@deepseek-ai/dsh-desktop-host/lib/cli.js")]
+
+
+def run(root, package, ui):
+    resources = official_resources(root)
+    command = cli(resources)
+    home = root / "clean-profile"
+    env = {**os.environ, "DSH_HOME": str(home), "MF_TEST_LOCAL_MODEL": "local-fixture"}
+    if platform.system() == "Windows":
+        env["ELECTRON_RUN_AS_NODE"] = "1"
+    subprocess.run([*command, "--version"], env=env, check=True)
+    subprocess.run([*command, "plugin", "--profile", "web", "add", package], env=env, check=True)
+    installed = home / "profiles/web/node_modules/muse-frame-shot-planner"
+    data = json.loads((installed / "package.json").read_text(encoding="utf-8"))
+    if not list((installed / "studio").glob("Muse-Frame-*-source.zip")):
+        raise ValueError("Public package is missing the bundled studio")
+    overlay = root / "test-route.yml"
+    overlay.write_text("""- id: llm-pi-ai
+  config:
+    providers:
+      mf-local:
+        api: openai-completions
+        baseURL: http://127.0.0.1:1/v1
+        apiKeyEnv: MF_TEST_LOCAL_MODEL
+        models:
+          - id: offline-test
+            contextWindow: 8192
+            maxTokens: 200
+- id: agent-default-model
+  config:
+    provider: mf-local
+    model: offline-test
+""", encoding="utf-8")
+    with ExitStack() as cleanup:
+        host = subprocess.Popen([*command, "web", "--patch", str(overlay), "--no-open", "--host",
+                                 "127.0.0.1", "--port", "0"], env=env, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, text=True, errors="replace")
+        def stop():
+            host.terminate()
+            try:
+                host.wait(timeout=8)
+            except subprocess.TimeoutExpired:
+                host.kill()
+                host.wait()
+        cleanup.callback(stop)
+        # The ephemerally authenticated startup URL stays in memory and never enters a command or a log.
+        ready, address = threading.Event(), []
+        def drain():
+            for line in host.stdout:
+                match = re.search(r"dsh web: (http://127\.0\.0\.1:\d+/\S*)", line)
+                if match and not address:
+                    address.append(match.group(1))
+                    ready.set()
+        threading.Thread(target=drain, daemon=True).start()
+        if not ready.wait(75):
+            raise RuntimeError("Official DSH Web host did not become ready")
+        subprocess.run(["node", str(ui)], input=address[0], text=True, env=env, check=True, timeout=140)
+    print(f"{platform.system()}: DSH {VERSION}, installed plugin {data['version']}, panel and three uploads passed")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("package")
+    parser.add_argument("--ui", type=Path, required=True)
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+        run(Path(folder), args.package, args.ui)

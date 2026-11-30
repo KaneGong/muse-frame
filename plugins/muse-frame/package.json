@@ -1,7 +1,7 @@
 {
   "name": "muse-frame-shot-planner",
-  "description": "Draft portrait shot plans and prompts for outfit, pose and environment references in Muse Frame",
-  "version": "0.7.0",
+  "description": "Muse Frame portrait studio inside DeepSeek Harness, with an importable shot planner",
+  "version": "0.8.0-preview.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/KaneGong/muse-frame.git",
@@ -10,7 +10,37 @@
   "homepage": "https://github.com/KaneGong/muse-frame/blob/main/docs/agent-plugins.md",
   "license": "AGPL-3.0-only",
   "type": "module",
-  "main": "./dsh.mjs",
-  "files": ["dsh.mjs", "cordis.patch.yml", "plugin.json", "assets/mark.png", "skills", "LICENSE"],
-  "dsh": {"bundle": {"patch": "./cordis.patch.yml"}}
+  "main": "./studio-entry.mjs",
+  "files": [
+    "dsh.mjs",
+    "studio-entry.mjs",
+    "cordis.patch.yml",
+    "plugin.json",
+    "assets/mark.png",
+    "skills",
+    "LICENSE",
+    "studio"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  },
+  "exports": {
+    ".": "./studio-entry.mjs",
+    "./client": "./studio/client.js",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh-typert-protocol": "0.2.1-rc.2",
+    "@deepseek-ai/cordis": "~4.0.5"
+  }
 }

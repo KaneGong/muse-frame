@@ -1,0 +1,42 @@
+name: DSH studio distribution
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Published plugin package to install (leave blank to build this commit)
+        required: false
+  push:
+    branches: [feature/dsh-studio-0.8]
+    paths: ['plugins/muse-frame/**', 'scripts/*dsh*', '.github/workflows/dsh-studio.yml']
+permissions:
+  contents: read
+jobs:
+  install-and-open:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - run: npm install --no-save --ignore-scripts playwright@1.60.0
+      - run: npx playwright install chromium
+      - name: Install in the official DSH host and test the studio panel
+        shell: bash
+        env:
+          PUBLIC_PACKAGE: ${{ inputs.package }}
+        run: |
+          set -eu
+          candidate="$PUBLIC_PACKAGE"
+          if [ -z "$candidate" ]; then
+            python scripts/pack_dsh_studio.py --output dist
+            candidate=$(python -c "from pathlib import Path; print(next(Path('dist').glob('*.tgz')).resolve())")
+          fi
+          python scripts/verify_dsh_distribution.py "$candidate" --ui scripts/verify_dsh_panel.cjs
