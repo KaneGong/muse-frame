@@ -1,4 +1,5 @@
 export const editingEnglish = {
+'使用当前默认提示词':'Use current default prompt',
 '提取姿态参考图':'Extract a pose reference','姿态参考图提取':'Pose extraction',
 '从人物照片生成一张双手留空的素体线稿，保留姿态与必要的椅子支撑。':'Create an empty-handed mannequin drawing from the portrait, keeping the pose and any supporting chair.',
 '存为{0}参考':'Save as {0} reference','已存为{0}参考':'Saved as {0} reference',

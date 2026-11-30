@@ -134,7 +134,7 @@ def trial_settings(store, pid, shoot, shot):
             "fields": {k: frozen[k] for k in DIRECTION_FIELDS if k in keys}, "description": description.strip()}
 
 
-def reference_rules(numbers, shot, product, angle_name, monochrome, text_scene, *, full_body, has_subject_scale, profile, custom_color=False):
+def reference_rules(numbers, shot, product, angle_name, monochrome, text_scene, *, full_body, has_subject_scale, profile, custom_color=False, extracted_with_scene=False):
     face, outfit = numbers["face"], numbers["outfit"]
     identity_tone = "肤色的明暗层次" if monochrome else "肤色特征"
     rules = [f"人物身份只取{face}。保持脸型、五官比例、可辨年龄及{identity_tone}。"]
@@ -183,6 +183,8 @@ def reference_rules(numbers, shot, product, angle_name, monochrome, text_scene, 
         contact = ("依据参考辨认身体实际接触的表面与高度。参考中由地面承重的部位仍由地面承重，"
                    "由器物承托的部位才使用同类原位器物；保持原有悬空和遮挡关系。"
                    if full_body else "按镜头选定的范围呈现其中可见的动作与接触。")
+        if full_body and extracted_with_scene:
+            contact = "从人偶的肢体方向和重心辨认哪些部位承重、哪些部位悬空，保留前后遮挡关系。"
         if profile.get("edge") and profile is not COVERAGE["profiles"]["environment"]:
             detail = ("严格按参考中画内可见部位的方向与接触关系取景。" if shot.get("poseMode") == "strict" else
                       "依据参考中可见部位的姿态，在原有支撑上自然微调。")

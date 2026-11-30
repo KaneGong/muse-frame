@@ -356,7 +356,8 @@ function openReferenceExtraction(id,type) {
   const body='<div class="edit-source"><img src="'+esc(item.image)+'" alt="'+esc(item.title)+'"><div><strong>'+
     esc(item.title)+'</strong><p>'+tr(extraction.description)+'</p></div></div>'+
     '<label class="form-label">'+tr('提取要求')+'<textarea id="'+type+'-note" rows="8">'+
-    esc(item[type+'ReferencePrompt']??extraction.prompt)+'</textarea></label>';
+    esc(item[type+'ReferencePrompt']??extraction.prompt)+'</textarea></label>'+
+    (type==='pose'?btn(tr('使用当前默认提示词'),'reset-pose-extraction','','link-btn'):'');
   openDialog(tr(extraction.title),body,btn(tr('取消'),'close')+
     btn(tr('选择模型'),type+'-settings','data-id="'+esc(id)+'"','btn primary'),'medium');
 }
@@ -1092,6 +1093,7 @@ async function action(el){if(creative.handleAction(el))return;const a=el.dataset
   }
   case 'extract-outfit':openReferenceExtraction(id,'outfit');break;
   case 'extract-pose':openReferenceExtraction(id,'pose');break;
+  case 'reset-pose-extraction':$('#pose-note').value=referenceExtractions.pose.prompt;break;
   case 'outfit-settings':
   case 'pose-settings':{
     const type=a==='pose-settings'?'pose':'outfit';

@@ -20,6 +20,23 @@ def entry(value, source='preset'):
 
 
 class CatalogueCombinations(unittest.TestCase):
+    def test_extracted_pose_takes_support_from_the_destination_scene(self):
+        shot = {'options': {'shot': entry('全身')}}
+        asset = {'sourceOutputId': 'generated-pose'}
+        for mode in ('adaptive', 'strict'):
+            with self.subTest(mode=mode):
+                prompt, _ = compile_prompt(STUDIO, {**shot, 'poseMode': mode}, REFS, asset)
+                self.assertIn('图4只提供人体动作与承重方向', prompt)
+                self.assertIn('地面和透视以图3为准', prompt)
+                self.assertNotIn('同类原位器物', prompt)
+        text_scene = {**STUDIO, 'referenceMode': 'photo', 'environmentMode': 'text', 'environment': '有沙发的客厅'}
+        refs = {k: v for k, v in REFS.items() if k != 'scene'}
+        prompt, _ = compile_prompt(text_scene, shot, refs, asset)
+        self.assertIn('地面和透视以文字指定的场景为准', prompt)
+        for bindings, source in ((REFS, None), ({k: v for k, v in REFS.items() if k != 'pose'}, asset)):
+            prompt, _ = compile_prompt(STUDIO, shot, bindings, source)
+            self.assertNotIn('忽略人偶以外的轮廓', prompt)
+
     @classmethod
     def setUpClass(cls):
         cls.catalog = json.loads(subprocess.check_output(['node', ROOT / 'tests/studio-catalog.mjs']))

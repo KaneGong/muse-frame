@@ -286,6 +286,7 @@ def compile_prompt(shoot, shot, refs, pose_asset, product=None, angle_name="", *
     explicit_pose = studio and shot.get("poseTextCustom")
     action = "" if candidate and pose and not explicit_pose else pose_text(shot, pose_asset if pose else None)
     text_scene = described_environment(shoot) if not scene else ""
+    extracted_with_scene = bool(pose and (scene or text_scene) and pose_asset and pose_asset.get("sourceOutputId"))
     environment = (text_scene or shoot.get("environment") or "") if not scene else ""
     conflict = support_conflict(environment, action)
     if conflict:
@@ -294,6 +295,7 @@ def compile_prompt(shoot, shot, refs, pose_asset, product=None, angle_name="", *
     if studio:
         rules = studio_prompt.reference_rules(numbers, shot, product, angle_name, monochrome, text_scene,
                                               full_body=full_body, has_subject_scale=bool(fields["scale"]), profile=notes["profile"],
+                                              extracted_with_scene=extracted_with_scene,
                                               custom_color=("color" in trial_custom or (effective_option(shoot, shot, "color")[0].get("source") == "custom"
                                               and not (inherited and "color" in inherited))))
     else:
@@ -341,6 +343,10 @@ def compile_prompt(shoot, shot, refs, pose_asset, product=None, angle_name="", *
             color = "" if monochrome else "、基准色"
             rules[outfit_rule] = (f"只参考{outfit}中的服装和配饰。服装保留原有款式、版型、材质{color}和穿法，衣料随动作自然贴合。"
                                   f"其他配饰保留原款和合理的佩戴方式。包包单独按本镜头要求处理：{bag}")
+    if extracted_with_scene:
+        rules.append(f"{pose}只提供人体动作与承重方向，忽略人偶以外的轮廓。建筑、家具、地面和透视以"
+                     f"{scene or '文字指定的场景'}为准。把画内的接触点落在环境中高度合适的已有表面，"
+                     "保持物件原位，不为复现动作增设承托物。")
     requirements = []
     if studio and direction and direction.get("description"):
         requirements.append("仅延续试拍的光影、色调或质感，按操作者描述：" + direction["description"])
