@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const {existsSync} = require('node:fs');
+const {existsSync, realpathSync} = require('node:fs');
 const { _electron: electron } = require('playwright');
 
 async function verify() {
@@ -19,7 +19,7 @@ async function verify() {
       return;
     }
     const installed = await app.evaluate(({app}) => app.getPath('userData'));
-    assert.equal(path.resolve(installed), path.resolve(dataDir));
+    assert.equal(realpathSync.native(installed), realpathSync.native(dataDir));
     const button = (root, name) => root.getByRole('button', {name, exact: true}).first();
     const studio = page.frameLocator('iframe[title="Muse Frame 摄影工作台"]');
     const deadline = Date.now() + 65000;
