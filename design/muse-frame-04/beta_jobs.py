@@ -200,6 +200,9 @@ def enqueue_shots(app, request, *, review=False):
         if len(plan) != 1:
             raise ValueError("一次只能修改一张照片")
         output_id = request["editOutput"]
+        extracting = request.get("edit") == {"kind": "outfit-reference"}
+        if extracting and shoot["purpose"] == "merchant":
+            raise ValueError("请从工作首页选择人物原图提取服装参考")
         entry = next((o for o in draft["outputs"] if o["id"] == output_id and o["shootId"] == shoot["id"]
                       and o["shotId"] == plan[0]["shotId"]), None)
         if entry and entry.get("trashed"):
@@ -236,11 +239,13 @@ def enqueue_shots(app, request, *, review=False):
                                             read_reference(store, scoped_source(entry["image"], pid)))
         edit_refs, note = prepare_edit(app, pid, source_id, note, request.get("edit", {}), read_reference,
                                        studio=prompt_variant(shoot) == studio_prompt.VARIANT)
+        design = {key: value for key, value in original_context.items()
+                  if key not in ("experimentId", "conditionId", "conditionLabel", "repeat", "editKind")}
+        if extracting:
+            design.update(editKind="outfit-reference", title=original_context["title"][:190] + " · 服装参考")
         return submit([{**params, "mode": "edit", "resultRole": "output", "refs": edit_refs,
                         "parent_asset": source_id, "prompt": note,
-                        "design": {**{key: value for key, value in original_context.items()
-                                      if key not in ("experimentId", "conditionId", "conditionLabel", "repeat")},
-                                   "parentOutputId": output_id}}])
+                        "design": {**design, "parentOutputId": output_id}}])
 
     def research_context(context, item):
         if not experiment:
@@ -330,7 +335,8 @@ def enqueue_shots(app, request, *, review=False):
                 saved = store.asset(previous["asset_id"], pid)
             else:
                 try:
-                    saved = app.upload(asset["name"], role, encoded, pid, metadata={"design_ref_digest": digest})
+                    limit = 100 * 1024 * 1024 if role == "outfit" and asset.get("sourceOutputId") else 16 * 1024 * 1024
+                    saved = app.upload(asset["name"], role, encoded, pid, limit=limit, metadata={"design_ref_digest": digest})
                 except ValueError as error:
                     raise ValueError(REFERENCE_ERRORS[role]) from error
         copied[key] = saved["id"]

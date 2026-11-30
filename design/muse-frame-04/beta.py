@@ -27,7 +27,7 @@ from beta_save_file import save_file
 from beta_jobs import enqueue_group, enqueue_shots, conditional_job_feed, recover_job, review_generation, stop_group
 import release_workspace
 
-DESIGN_TEXT = {"shootId", "shotId", "title", "productId", "angle", "experimentId", "conditionId", "conditionLabel", "recipeId", "parentOutputId"}
+DESIGN_TEXT = {"shootId", "shotId", "title", "productId", "angle", "experimentId", "conditionId", "conditionLabel", "recipeId", "parentOutputId", "editKind"}
 DESIGN_NUMBERS = {"evidenceVersion", "recipeVersion", "repeat"}
 SURFACE = "muse-frame-webui"
 PACKAGED = getattr(sys, "frozen", False) or os.environ.get("MUSE_FRAME_PACKAGED") == "1"

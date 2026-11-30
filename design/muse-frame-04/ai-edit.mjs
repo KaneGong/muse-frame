@@ -1,5 +1,7 @@
 import {tr} from './language.mjs';
 
+export const outfitReferencePrompt = '你是一个世界顶级的服装设计师，同时也是一个专业的摄影师。提取图片中人物身上的所有服装、衣物、包包、丝袜（如果有穿的话）和配饰，然后规划7个镜头进行拍摄，包含了:正面整体造型，面料与工艺细节特写，材质质感展示，动态穿着效果。现在制作类似国际服装设计大赛作品集风格的排版:图片自由排版，有主次层级，有横有竖，极简无衬线英文文字排版。最终呈现:高级时装作品集展示板，艺术感拉满。仅展示服饰，不需要出现任何人物，服装的款式、长短、材质需要精准还原。';
+
 const clamp=value=>Math.max(0,Math.min(1,value));
 export function normalizedPoint(x,y,rect) {
   return {x:clamp((x-rect.left)/rect.width),y:clamp((y-rect.top)/rect.height)};

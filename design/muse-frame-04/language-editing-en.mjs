@@ -1,4 +1,13 @@
 export const editingEnglish = {
+'提取服装参考图':'Extract an outfit reference','提取要求':'Extraction prompt','选择模型':'Choose model',
+'从这张照片制作一张七镜头服装展示板。':'Create a single seven-view outfit board from this photo.',
+'七个镜头排在一张服装展示板上，仅使用这张原图。':'Create one board with seven views using only this image.',
+'请填写服装提取要求':'Enter an outfit extraction prompt.','存为服装参考':'Save as outfit reference',
+'已存为服装参考':'Saved as outfit reference','服装参考图提取':'Outfit extraction',
+'已存入服装图库的本机素材':'Saved to Local assets in the outfit gallery.',
+'请先取得作品原图':'Load the full-resolution image first.',
+'核对服装参考图':'Review outfit board','确认生成服装参考图':'Confirm outfit reference generation','生成 1 张服装参考图':'Generate one outfit board',
+'请从工作首页选择人物原图提取服装参考':'Select a portrait from the home screen to extract an outfit reference.',
 '参考图正在读取，请稍候':'References are loading. Please wait.',
 '修图测试版':'Editing trial',
 '这是独立测试工作区，已有照片来自稳定版快照。两边后续的改动分别保存。':'This is an independent trial workspace with a snapshot of your stable workspace. Further changes are saved separately.',

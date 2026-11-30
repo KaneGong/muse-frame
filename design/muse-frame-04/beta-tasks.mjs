@@ -26,7 +26,7 @@ function connectionMessage(message, platform) {
 export function createNativeTasks(context) {
   const {state, current, writer, persistUI, open, close, render, toast, button, escape, getDialog} = context;
   let connection, prepared, submissionRoute, onSubmitted, busy = false, syncing = null, lastFeed = '', feedToken = '', lastSync = 0;
-  let dialogSettings, onSettings, editTarget, editNote, connectionTimer, settingsChange, schemaRequest = 0;
+  let dialogSettings, onSettings, editTarget, editNote, extractionSettings, connectionTimer, settingsChange, schemaRequest = 0;
   let connectionSequence = 0, connectionView = '', taskTab = 'all', registering = false;
   const schemas = new Map();
   const connected = () => connection?.connection.state === 'connected';
@@ -169,21 +169,22 @@ export function createNativeTasks(context) {
 
   function drawSettings() {
     if (editTarget) editNote=document.querySelector('#native-edit-note')?.value ?? editNote;
-    open('native-settings',editTarget?tr("AI 修图"):tr("本次生成设置"),`
+    open('native-settings',editTarget?tr(extractionSettings?'提取服装参考图':'AI 修图'):tr('本次生成设置'),`
       ${editTarget?`<div class="edit-source"><img src="${escape(editTarget.image)}" alt="${tr("这次要修的原图")}">
       <div><strong>${escape(editTarget.title)} · v${editTarget.revision}</strong><p>${tr("原图保留，修改结果作为新版本。")}</p></div></div>
-      <label class="form-label">${tr("要改哪里")}<textarea id="native-edit-note" placeholder="${tr("例如：背景换成浅灰，人物和穿搭保持")}">${escape(editNote)}</textarea></label>`:''}
+      <label class="form-label">${tr(extractionSettings?"提取要求":"要改哪里")}<textarea id="native-edit-note" placeholder="${tr("例如：背景换成浅灰，人物和穿搭保持")}">${escape(editNote)}</textarea></label>`:''}
       <p class="compact-note">${tr("{0} · 比例和清晰度随所选模型变化。", escape(connection.platform.name))}</p>
       <div class="native-generation-fields">${fields(dialogSettings)}</div>`,
-      button(tr("取消"),'close')+button(editTarget?tr("核对修图任务"):tr("使用这些参数"),'native-settings-apply',
+      button(tr("取消"),'close')+button(editTarget?tr(extractionSettings?"核对服装参考图":"核对修图任务"):tr("使用这些参数"),'native-settings-apply',
         available(dialogSettings)&&currentSchema(dialogSettings)?'':'disabled','btn primary'));
   }
 
-  async function showSettings(afterApply, savedSettings, output = null) {
+  async function showSettings(afterApply, savedSettings, output = null, extracting = false) {
     if (!output) await refreshConnection();
     if (!connected()) { await drawConnections(); return; }
     onSettings=afterApply;
     editTarget=output;
+    extractionSettings=extracting;
     if (!output) editNote='';
     dialogSettings=available(savedSettings)?{...savedSettings}:null;
     drawSettings();
@@ -390,7 +391,7 @@ export function createNativeTasks(context) {
     });
   }
 
-  async function showEdit(output) {
+  async function showEdit(output, outfitNote = null) {
     if (busy) return;
     if (!output || output.trashed) throw Error(tr("请先选择要修的作品"));
     const shoot=current();
@@ -398,7 +399,8 @@ export function createNativeTasks(context) {
     const source=state().tasks.find(t=>t.native&&t.id===output.taskId);
     const original=source?{platform:source.platform,model:source.model,ratio:source.ratio,
       resolution:source.resolution,size:source.size}:null;
-    const editDraft=await context.editImage(output);
+    const extracting=outfitNote!==null;
+    const editDraft=extracting?{note:outfitNote}:await context.editImage(output);
     if(!editDraft)return;
     editNote=editDraft.note;
     await refreshConnection();
@@ -406,19 +408,20 @@ export function createNativeTasks(context) {
     await showSettings(async settings=>{
       editNote=document.querySelector('#native-edit-note')?.value.trim()||'';
       if (!editNote) throw Error(tr("请写明这次要修改的地方"));
-      output.editDraft={...editDraft,note:editNote};
+      if (extracting) output.outfitReferencePrompt=editNote;
+      else output.editDraft={...editDraft,note:editNote};
       await writer.save(state(),persistUI());
       const reviewed=await reviewPlan({...settings,requestKey:uid('design'),shootId:shoot.id,editOutput:output.id,
-        edit:{region:editDraft.region||null,references:editDraft.references.map(ref=>({...ref,image:writer.storedImage(ref.image)}))},
+        edit:extracting?{kind:'outfit-reference'}:{region:editDraft.region||null,references:editDraft.references.map(ref=>({...ref,image:writer.storedImage(ref.image)}))},
         shots:[{shotId:output.shotId,prompt:editNote}]});
       prepared=reviewed.plan;
       submissionRoute='design-jobs';onSubmitted=close;
-      open('native-submit',tr("确认 AI 修图"),`
+      open('native-submit',tr(extracting?"确认生成服装参考图":"确认 AI 修图"),`
         <p class="notice warning">${tr("将向 {0} 提交所选原图和修改要求，生成 1 张新版本，平台可能扣除额度。", escape(platformName(settings.platform)))}</p>
         <p>${escape(modelLabel(settings.model))} · ${escape(outputSummary(settings))}</p>
         ${reviewMarkup(reviewed.shots)}`,
-        button(tr("返回修改"),'edit-result',`data-id="${escape(output.id)}"`)+button(tr("提交修图"),'native-submit','','btn primary'));
-    },preset,output);
+        button(tr("返回修改"),extracting?'extract-outfit':'edit-result',`data-id="${escape(output.id)}"`)+button(tr(extracting?'生成 1 张服装参考图':'提交修图'),'native-submit','','btn primary'));
+    },preset,output,extracting);
   }
 
   function sync(force = false) {

@@ -50,6 +50,8 @@ def save_edit_reference(app, pid, name, encoded):
 
 
 def prepare_edit(app, pid, source_id, note, edit, read_source, *, studio=False):
+    if edit == {"kind": "outfit-reference"}:
+        return [source_id], note
     if not isinstance(edit, dict) or set(edit) - {"region", "references"}:
         raise ValueError("修图设置无效")
     region = validate_region(edit.get("region"))

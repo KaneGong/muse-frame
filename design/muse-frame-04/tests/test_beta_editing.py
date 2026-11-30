@@ -61,6 +61,25 @@ class EditingTests(unittest.TestCase):
         self.assertEqual(row['prompt'],'只修复右手')
         self.assertEqual(len(row['references']),1)
 
+    def test_outfit_extraction_preserves_the_prompt_and_registers_one_edit(self):
+        self.upload_source()
+        note = '只提取原图可见的服饰和丝袜（如果有穿的话）。七个镜头排成一张无人展示板。'
+        self.request['shots'][0]['prompt'] = note
+        self.request['edit'] = {'kind': 'outfit-reference'}
+        review = enqueue_shots(self.app, self.request, review=True)
+        row, = review['shots']
+        self.assertEqual(row['prompt'], note)
+        original, = row['references']
+        self.assertEqual(self.app.store.jobs(), [])
+        request = {**self.request, 'reviewToken': review['reviewToken']}
+        for _ in range(2):
+            self.assertEqual(enqueue_shots(self.app, request)['accepted'], 1)
+        job, = self.app.store.jobs()
+        payload = job['payload']
+        self.assertEqual((payload['mode'], payload['refs'], payload['prompt']), ('edit', [original['assetId']], note))
+        self.assertEqual(payload['design']['editKind'], 'outfit-reference')
+        self.assertEqual(payload['design']['parentOutputId'], 'uploaded-test')
+
     def test_invalid_edit_does_not_register_job(self):
         self.upload_source()
         for edit in ({'region':{'x':.9,'y':0,'width':.5,'height':.1}},
