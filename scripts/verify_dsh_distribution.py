@@ -66,6 +66,12 @@ def run(root, package, ui, desktop=False):
     if platform.system() == "Windows":
         env["ELECTRON_RUN_AS_NODE"] = "1"
     subprocess.run([*command, "--version"], env=env, check=True)
+    if desktop:
+        executable = (resources.parent / "MacOS" / "DeepSeek Harness" if platform.system() == "Darwin"
+                      else resources.parent / "DeepSeek Harness.exe")
+        native_env = {**os.environ, "DSH_HOME": str(home)}
+        desktop_command = ["node", str(ui), str(executable), str(root / "electron-user-data")]
+        subprocess.run([*desktop_command, "initialize"], env=native_env, check=True, timeout=130)
     profile = "desktop" if desktop else "web"
     subprocess.run([*command, "plugin", "--profile", profile, "add", package], env=env, check=True)
     installed = home / "profiles" / profile / "node_modules/muse-frame-shot-planner"
@@ -77,11 +83,7 @@ def run(root, package, ui, desktop=False):
     if not package.startswith("git+") and not list((installed / "studio").glob("Muse-Frame-*-source.zip")):
         raise ValueError("Public package is missing the bundled studio")
     if desktop:
-        executable = (resources.parent / "MacOS" / "DeepSeek Harness" if platform.system() == "Darwin"
-                      else resources.parent / "DeepSeek Harness.exe")
-        native_env = {**os.environ, "DSH_HOME": str(home)}
-        subprocess.run(["node", str(ui), str(executable), str(root / "electron-user-data")],
-                       env=native_env, check=True, timeout=275)
+        subprocess.run(desktop_command, env=native_env, check=True, timeout=275)
         return
     overlay = root / "test-route.yml"
     # The DSH Web profile models an existing DSH user's workspace. The host's optional

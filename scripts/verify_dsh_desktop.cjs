@@ -1,9 +1,10 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const {existsSync} = require('node:fs');
 const { _electron: electron } = require('playwright');
 
 async function verify() {
-  const [binary, dataDir] = process.argv.slice(2);
+  const [binary, dataDir, phase] = process.argv.slice(2);
   const app = await electron.launch({
     executablePath: binary,
     args: ['--lang=zh-CN', '--user-data-dir=' + dataDir],
@@ -11,6 +12,12 @@ async function verify() {
   });
   try {
     const page = await app.firstWindow({timeout: 45000});
+    if (phase === 'initialize') {
+      const manifest = path.join(process.env.DSH_HOME, 'profiles', 'desktop', 'package.json');
+      await page.getByRole('button').first().waitFor({timeout: 50000});
+      assert(existsSync(manifest), 'Desktop did not initialize its profile manifest');
+      return;
+    }
     const installed = await app.evaluate(({app}) => app.getPath('userData'));
     assert.equal(path.resolve(installed), path.resolve(dataDir));
     const button = (root, name) => root.getByRole('button', {name, exact: true}).first();
