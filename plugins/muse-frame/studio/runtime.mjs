@@ -60,7 +60,7 @@ export class StudioRuntime {
   async start() {
     const executable = await findPython(this.home);
     if (this.disposed) return;
-    const child = spawn(executable, ['-I','-u',bootstrap,this.directory], {stdio:['pipe','pipe','pipe'],windowsHide:true});
+    const child = spawn(executable, ['-I','-u','-X','utf8',bootstrap,this.directory,String(process.pid)], {stdio:['ignore','pipe','pipe'],windowsHide:true});
     this.child = child;
     let failure = '';
     createInterface({input:child.stderr}).on('line', line => { if (line.trim()) failure = line.trim().slice(0,320); });
@@ -90,7 +90,7 @@ export class StudioRuntime {
 
   close() {
     this.disposed = true;
-    if (this.child?.stdin.writable) this.child.stdin.end();
+    this.child?.kill();
     this.status = {phase:'idle'};
   }
 }

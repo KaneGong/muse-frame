@@ -5,10 +5,10 @@ import os
 from pathlib import Path
 import shutil
 import socket
-import subprocess
 import sys
 import tempfile
 import threading
+import time
 import urllib.request
 import zipfile
 
@@ -73,81 +73,76 @@ def prepare(cache):
     return release
 
 
+def watch_host(pid):
+    """Stop this one engine if the DSH host exits without unloading plugins."""
+    import _thread
+    if sys.platform == "win32":
+        import ctypes
+        from ctypes import wintypes
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        kernel.OpenProcess.restype = wintypes.HANDLE
+        kernel.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+        kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+        handle = kernel.OpenProcess(0x00100000, False, pid)  # SYNCHRONIZE only.
+        if handle:
+            try:
+                kernel.WaitForSingleObject(handle, 0xffffffff)
+            finally:
+                kernel.CloseHandle(handle)
+    else:
+        while os.getppid() == pid:
+            time.sleep(1)
+    _thread.interrupt_main()
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", type=Path)
+    parser.add_argument("host_pid", type=int)
     args = parser.parse_args()
-    from PIL import Image  # Verify the DSH runtime before downloading the studio.
+    from PIL import Image
     del Image
+    threading.Thread(target=watch_host, args=(args.host_pid,), daemon=True).start()
     base = args.directory.resolve()
     studio = prepare(base / "runtime")
-    # Use the release's own record and health checks when other DSH profiles share this workspace.
-    sys.path.insert(0, str(studio / "app"))
-    from launcher import existing_instance_info
     progress("start")
     workspace = base / "workspace"
     workspace.mkdir(mode=0o700, exist_ok=True)
-    env = dict(os.environ)
-    for key in list(env):
+    for key in list(os.environ):
         if key.startswith("PORTRAIT_") or key in {"PYTHONPATH", "PYTHONHOME"}:
-            env.pop(key, None)
-    env.update(PYTHONNOUSERSITE="1", PYTHONUNBUFFERED="1", PYTHONDONTWRITEBYTECODE="1",
-               MUSE_FRAME_PACKAGED="1", PORTRAIT_STUDIO_DATA=str(workspace))
-    stopped = threading.Event()
-    def parent_closed():
-        sys.stdin.buffer.read()
-        stopped.set()
-    threading.Thread(target=parent_closed, daemon=True).start()
-    while not stopped.is_set():
+            del os.environ[key]
+    os.environ.update(MUSE_FRAME_PACKAGED="1", PORTRAIT_STUDIO_DATA=str(workspace))
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(studio / "design/muse-frame-04"))
+    import beta
+    from launcher import existing_instance_info
+    while True:
         if (workspace / "instance.json").exists():
-            live = existing_instance_info(workspace, timeout=0.5, surface="muse-frame-webui")
+            live = existing_instance_info(workspace, timeout=0.5, surface=beta.SURFACE)
             if live:
                 if live.get("version") != VERSION:
                     raise RuntimeError("已有其他版本的工作台正在使用这个工作区。")
                 print(f"http://127.0.0.1:{live['port']}/", flush=True)
-                while not stopped.wait(2):
-                    same = existing_instance_info(workspace, timeout=0.5, surface="muse-frame-webui")
+                while True:
+                    time.sleep(2)
+                    same = existing_instance_info(workspace, timeout=0.5, surface=beta.SURFACE)
                     if not same or same["pid"] != live["pid"]:
                         break
                 continue
         with socket.socket() as available:
             available.bind(("127.0.0.1", 0))
             port = available.getsockname()[1]
-        entry = studio / "design/muse-frame-04/beta.py"
-        # Embedded Windows Python can omit the script directory from sys.path.
-        # Make the release's module directory explicit on both supported hosts.
-        launcher = ("import os,runpy,sys; entry=sys.argv.pop(1); "
-                    "sys.path.insert(0,os.path.dirname(entry)); runpy.run_path(entry,run_name='__main__')")
-        with subprocess.Popen([sys.executable, "-I", "-u", "-X", "utf8", "-c", launcher, str(entry),
-                               "--no-browser", "--data", str(workspace), "--port", str(port)],
-                              cwd=studio, env=env, stdout=subprocess.PIPE, text=True) as engine:
-            ready = threading.Event()
-            def relay():
-                for line in engine.stdout:
-                    if line.startswith("http://127.0.0.1:"):
-                        print(line.strip(), flush=True)
-                        ready.set()
-            reader = threading.Thread(target=relay, daemon=True)
-            reader.start()
-            while engine.poll() is None and not stopped.wait(0.3):
-                pass
-            if stopped.is_set() and engine.poll() is None:
-                engine.terminate()
-            try:
-                code = engine.wait(timeout=6)
-            except subprocess.TimeoutExpired:
-                engine.kill()
-                code = engine.wait()
-            reader.join()
-        if stopped.is_set():
+        # Serve in the DSH-managed Python process. This also supports the isolated
+        # Windows Python distribution without a second interpreter or inherited pipes.
+        beta.main(["--no-browser", "--data", str(workspace), "--port", str(port)])
+        # Concurrent openers can race for the instance lock. Attach to the winner.
+        if not existing_instance_info(workspace, timeout=2, surface=beta.SURFACE):
             return 0
-        if code != 0 or ready.is_set():
-            raise RuntimeError("摄影工作台已停止。")
-        # Another opener won the instance lock. Read the verified endpoint on the next pass.
-        if not existing_instance_info(workspace, timeout=3, surface="muse-frame-webui"):
-            raise RuntimeError("摄影工作台未就绪。")
-    return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        sys.exit(0)
