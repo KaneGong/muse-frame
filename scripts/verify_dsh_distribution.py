@@ -69,7 +69,11 @@ def run(root, package, ui):
     subprocess.run([*command, "plugin", "--profile", "web", "add", package], env=env, check=True)
     installed = home / "profiles/web/node_modules/muse-frame-shot-planner"
     data = json.loads((installed / "package.json").read_text(encoding="utf-8"))
-    if not list((installed / "studio").glob("Muse-Frame-*-source.zip")):
+    expected = json.loads((Path(__file__).resolve().parents[1] / "plugins/muse-frame/package.json").read_text(encoding="utf-8"))
+    if (data["name"], data["version"]) != (expected["name"], expected["version"]):
+        raise ValueError("Installed plugin differs from the expected public name or version")
+    # Git index entries download the verified engine on first open. Release packages bundle it.
+    if not package.startswith("git+") and not list((installed / "studio").glob("Muse-Frame-*-source.zip")):
         raise ValueError("Public package is missing the bundled studio")
     overlay = root / "test-route.yml"
     # The DSH Web profile models an existing DSH user's workspace. The host's optional
