@@ -55,7 +55,7 @@ def cli(resources):
             str(resources / "app.asar/dsh/node_modules/@deepseek-ai/dsh-desktop-host/lib/cli.js")]
 
 
-def run(root, package, ui):
+def run(root, package, ui, desktop=False):
     resources = official_resources(root)
     python = resources / "runtime/primary-runtime/dependencies/python" / ("python.exe" if platform.system() == "Windows" else "bin/python3")
     probe = subprocess.check_output([str(python), "-I", "-c", "import PIL; print(PIL.__version__)"], text=True).strip()
@@ -66,8 +66,9 @@ def run(root, package, ui):
     if platform.system() == "Windows":
         env["ELECTRON_RUN_AS_NODE"] = "1"
     subprocess.run([*command, "--version"], env=env, check=True)
-    subprocess.run([*command, "plugin", "--profile", "web", "add", package], env=env, check=True)
-    installed = home / "profiles/web/node_modules/muse-frame-shot-planner"
+    profile = "desktop" if desktop else "web"
+    subprocess.run([*command, "plugin", "--profile", profile, "add", package], env=env, check=True)
+    installed = home / "profiles" / profile / "node_modules/muse-frame-shot-planner"
     data = json.loads((installed / "package.json").read_text(encoding="utf-8"))
     expected = json.loads((Path(__file__).resolve().parents[1] / "plugins/muse-frame/package.json").read_text(encoding="utf-8"))
     if (data["name"], data["version"]) != (expected["name"], expected["version"]):
@@ -75,6 +76,13 @@ def run(root, package, ui):
     # Git index entries download the verified engine on first open. Release packages bundle it.
     if not package.startswith("git+") and not list((installed / "studio").glob("Muse-Frame-*-source.zip")):
         raise ValueError("Public package is missing the bundled studio")
+    if desktop:
+        executable = (resources.parent / "MacOS" / "DeepSeek Harness" if platform.system() == "Darwin"
+                      else resources.parent / "DeepSeek Harness.exe")
+        native_env = {**os.environ, "DSH_HOME": str(home)}
+        subprocess.run(["node", str(ui), str(executable), str(root / "electron-user-data")],
+                       env=native_env, check=True, timeout=275)
+        return
     overlay = root / "test-route.yml"
     # The DSH Web profile models an existing DSH user's workspace. The host's optional
     # chat-key tutorial is unrelated to the plugin; the normal authenticated transport is used.
@@ -143,6 +151,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("package")
     parser.add_argument("--ui", type=Path, required=True)
+    parser.add_argument("--desktop", action="store_true")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
-        run(Path(folder), args.package, args.ui)
+        run(Path(folder), args.package, args.ui, args.desktop)
