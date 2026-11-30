@@ -12,7 +12,7 @@ from beta_store import MEDIA, read_workspace
 from gallery_server import image_bytes
 from launch import ROOT
 from ark_direct import has_image_receipt, receipt_rejection
-from beta_edit import prepare_edit, save_edit_reference, scoped_source
+from beta_edit import EDIT_LIMIT, prepare_edit, save_edit_reference, scoped_source
 import studio_prompt
 
 ANGLES = {"front": "正面", "back": "背面", "detail": "细节"}
@@ -200,9 +200,14 @@ def enqueue_shots(app, request, *, review=False):
         if len(plan) != 1:
             raise ValueError("一次只能修改一张照片")
         output_id = request["editOutput"]
-        extracting = request.get("edit") == {"kind": "outfit-reference"}
-        if extracting and shoot["purpose"] == "merchant":
-            raise ValueError("请从工作首页选择人物原图提取服装参考")
+        edit = request.get("edit", {})
+        extraction = edit.get("kind") if isinstance(edit, dict) else None
+        if extraction is not None:
+            if extraction not in ("outfit-reference", "pose-reference") or set(edit) != {"kind"}:
+                raise ValueError("修图设置无效")
+            reference_title = "姿态参考" if extraction == "pose-reference" else "服装参考"
+            if shoot["purpose"] == "merchant":
+                raise ValueError("请从工作首页选择人物原图提取" + reference_title)
         entry = next((o for o in draft["outputs"] if o["id"] == output_id and o["shootId"] == shoot["id"]
                       and o["shotId"] == plan[0]["shotId"]), None)
         if entry and entry.get("trashed"):
@@ -237,12 +242,15 @@ def enqueue_shots(app, request, *, review=False):
         if source_id is None:
             source_id = save_edit_reference(app, pid, entry["title"],
                                             read_reference(store, scoped_source(entry["image"], pid)))
-        edit_refs, note = prepare_edit(app, pid, source_id, note, request.get("edit", {}), read_reference,
-                                       studio=prompt_variant(shoot) == studio_prompt.VARIANT)
+        if extraction:
+            edit_refs = [source_id]
+        else:
+            edit_refs, note = prepare_edit(app, pid, source_id, note, edit, read_reference,
+                                           studio=prompt_variant(shoot) == studio_prompt.VARIANT)
         design = {key: value for key, value in original_context.items()
                   if key not in ("experimentId", "conditionId", "conditionLabel", "repeat", "editKind")}
-        if extracting:
-            design.update(editKind="outfit-reference", title=original_context["title"][:190] + " · 服装参考")
+        if extraction:
+            design.update(editKind=extraction, title=original_context["title"][:190] + " · " + reference_title)
         return submit([{**params, "mode": "edit", "resultRole": "output", "refs": edit_refs,
                         "parent_asset": source_id, "prompt": note,
                         "design": {**design, "parentOutputId": output_id}}])
@@ -335,7 +343,8 @@ def enqueue_shots(app, request, *, review=False):
                 saved = store.asset(previous["asset_id"], pid)
             else:
                 try:
-                    limit = 100 * 1024 * 1024 if role == "outfit" and asset.get("sourceOutputId") else 16 * 1024 * 1024
+                    extracted = role in ("outfit", "pose") and asset.get("sourceOutputId")
+                    limit = EDIT_LIMIT if extracted else 16 * 1024 * 1024
                     saved = app.upload(asset["name"], role, encoded, pid, limit=limit, metadata={"design_ref_digest": digest})
                 except ValueError as error:
                     raise ValueError(REFERENCE_ERRORS[role]) from error

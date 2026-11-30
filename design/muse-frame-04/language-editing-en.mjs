@@ -1,4 +1,10 @@
 export const editingEnglish = {
+'提取姿态参考图':'Extract a pose reference','姿态参考图提取':'Pose extraction',
+'从人物照片生成一张双手留空的素体线稿，保留姿态与必要的椅子支撑。':'Create an empty-handed mannequin drawing from the portrait, keeping the pose and any supporting chair.',
+'存为{0}参考':'Save as {0} reference','已存为{0}参考':'Saved as {0} reference',
+'已存入{0}图库的本机素材':'Saved to Local assets in the {0} gallery.',
+'核对参考图':'Review reference','生成 1 张参考图':'Generate one reference','请填写提取要求':'Enter an extraction prompt.',
+'请从工作首页选择人物原图提取姿态参考':'Select a portrait from the home screen to extract a pose reference.',
 '提取服装参考图':'Extract an outfit reference','提取要求':'Extraction prompt','选择模型':'Choose model',
 '从这张照片制作一张七镜头服装展示板。':'Create a single seven-view outfit board from this photo.',
 '七个镜头排在一张服装展示板上，仅使用这张原图。':'Create one board with seven views using only this image.',

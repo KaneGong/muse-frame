@@ -40,7 +40,7 @@ export function studioHome({state,current,esc,btn,languagePicker}) {
       <div class="home-library"><section class="studio-shelf"><div class="studio-heading">
         <h2>${tr('继续工作')}</h2>${btn(tr('全部拍摄'),'projects')}</div>${shoots}${batchLink}</section>
       <nav class="home-tools" aria-label="${tr('工作台工具')}"><h2>${tr('工作台工具')}</h2><div>
-        ${btn(tr('我的拍摄方案'),'recipes')}${btn(tr('素材库'),'assets')}${btn(tr('提取服装参考图'),'upload-outfit-reference')}${btn(tr('绘图平台'),'connections')}
+        ${btn(tr('我的拍摄方案'),'recipes')}${btn(tr('素材库'),'assets')}${btn(tr('提取服装参考图'),'upload-outfit-reference','data-type="outfit"')}${btn(tr('提取姿态参考图'),'upload-pose-reference','data-type="pose"')}${btn(tr('绘图平台'),'connections')}
         ${btn(tr('任务中心'),'tasks')}<a href="/workspace-migration">${tr('工作区迁移与备份')}</a></div></nav></div>
     </main></div>`;
 }

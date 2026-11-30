@@ -80,6 +80,29 @@ class EditingTests(unittest.TestCase):
         self.assertEqual(payload['design']['editKind'], 'outfit-reference')
         self.assertEqual(payload['design']['parentOutputId'], 'uploaded-test')
 
+    def test_pose_extraction_uses_one_source_and_keeps_the_pose_result_distinct(self):
+        self.upload_source()
+        note = '双手留空，保留坐靠椅子的姿态。'
+        self.request['shots'][0]['prompt'] = note
+        self.request['edit'] = {'kind': 'pose-reference'}
+        for change in ({'count': 2}, {'edit': {'kind': 'pose-reference', 'references': []}}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                enqueue_shots(self.app, {**self.request, **change}, review=True)
+        review = enqueue_shots(self.app, self.request, review=True)
+        row, = review['shots']
+        original, = row['references']
+        self.assertEqual(row['prompt'], note)
+        self.assertEqual(self.app.store.jobs(), [])
+        request = {**self.request, 'reviewToken': review['reviewToken']}
+        for _ in range(2):
+            self.assertEqual(enqueue_shots(self.app, request)['accepted'], 1)
+        job, = self.app.store.jobs()
+        payload = job['payload']
+        self.assertEqual((payload['mode'], payload['refs'], payload['prompt']), ('edit', [original['assetId']], note))
+        design = payload['design']
+        self.assertEqual((design['editKind'], design['title'], design['parentOutputId']),
+                         ('pose-reference', '原图 · 姿态参考', 'uploaded-test'))
+
     def test_invalid_edit_does_not_register_job(self):
         self.upload_source()
         for edit in ({'region':{'x':.9,'y':0,'width':.5,'height':.1}},

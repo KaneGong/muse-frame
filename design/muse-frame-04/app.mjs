@@ -2,7 +2,7 @@ import {readAgentPlan, createPlannedShoot, maxPlanBytes} from './agent-plan.mjs'
 import {studioHome,shootChecklist} from './studio-home.mjs';
 import {directionControls,openDirection,saveDirection,clearDirection} from './studio-direction.mjs';
 import {bagControls} from './bag-options.mjs';
-import {createAIEditor,readEditImage,uploadRatio,outfitReferencePrompt} from './ai-edit.mjs';
+import {createAIEditor,readEditImage,uploadRatio,referenceExtractions} from './ai-edit.mjs';
 import {createCandidateCompare} from './candidate-compare.mjs';
 import {tr, getLanguage, setLanguage, browserLanguage, rememberLanguage, shootTitle, shotTitle, sceneReferenceName} from './language.mjs';
 import * as M from './model.mjs';
@@ -333,32 +333,36 @@ function productReference(sh){
   </section>`;
 }
 function referenceCard(role,a){return `<section class="reference-card"><div class="reference-label"><strong>${roleName(role)}</strong><div class="row"><span class="scope-mini">${tr("整组")}</span>${a?btn(tr("取消采用"),'clear-reference',`data-role="${role}" aria-label="${tr("取消采用这组{0}", roleName(role))}"`,'link-btn'):''}</div></div>${a?`<div class="ref-media-row"><button class="ref-preview ${role}" data-action="preview-asset" data-id="${esc(a.id)}" aria-label="${tr("放大查看{0}参考", roleName(role))}"><img src="${esc(a.image)}" alt="${esc(a.name)}"><span class="zoom-hint">↗</span></button><div class="ref-copy"><div class="ref-name">${esc(a.name)}</div><div class="ref-source">${esc(a.source||tr("本机素材"))}</div></div></div>`:`<div class="ref-placeholder">${icon(role==='person'?'users':'folder')}<span>${tr("尚未选择{0}", roleName(role))}</span></div>`}<div class="ref-actions">${btn(tr("从图库选{0}", roleName(role)),'gallery',`data-kind="${role}"`)}${btn(tr("上传"),'upload',`data-role="${role}"`)}</div></section>`;}
-function stage(){const sh=shot(),title=shotTitle(sh),number=shotNumber(),o=output(),busy=state.tasks.find(t=>t.shootId===current().id&&t.shotId===sh.id&&M.blocksStudioShot(t));return `<header class="stage-top"><div class="frame-title"><span class="number">${tr("{0}第 {1} 张", sh.removed?tr("历史"):'', number)}</span>${!sh.titleEdited&&title===tr("镜头 {0}",number)&&getLanguage()==='en'?'':esc(sh.titleEdited?title:title.replace(/^封面 · /,''))}</div><div class="row"><div class="version-tabs">${current().editingOnly?'':btn(tr("拍摄计划"),'version','data-id="plan"',`version-tab ${!o?'active':''}`)}</div>${btn(tr("本次作品 ")+shootWorks().length,'shoot-works',`aria-label="${tr("浏览本次拍摄全部作品")}"`,'stage-works-entry')}${current().editingOnly?'':btn('•••','shot-menu',`aria-label="${tr("当前照片更多操作")}"`,'icon-btn')}</div></header><div class="stage-media"><div class="stage-photo">${o?`<button class="main-photo-open" data-action="photo-viewer" data-id="${o.id}" aria-label="${tr("放大查看第{0}张，版本{1}", shotNumber(), o.revision)}"><img class="main-photo" src="${esc(o.image)}" alt="${tr("第{0}张 {1} 版本{2}", shotNumber(), esc(o.title), o.revision)}"></button><span class="image-status">${outputStatus(o)}</span><div class="photo-meta" aria-live="polite">${outputMeta(o)}</div>`:planEmpty(sh,busy)}</div>${versionRail()}</div><div class="stage-actions"><div class="row">${o?btn(current().purpose==='merchant'?(o.review==='approved'?tr("✓ 商品已核对"):tr("核对商品")):(o.picked?tr("✓ 已采用"):tr("✓ 采用这张")),'pick',`data-id="${o.id}"`,`btn ${o.picked?'active':''}`)+(studioEdition&&current().editingOnly?'':btn(icon('pencil')+tr("基础修图"),'photo-retouch',`data-id="${o.id}"`))+(studioEdition&&current().editingOnly?'':btn(localRuntime?tr("AI 修图"):tr("改画面（演示）"),'edit-result',`data-id="${o.id}"`))+btn(tr(studioEdition?'比较已有版本':'候选对比'),'candidate-compare',`data-id="${o.id}" ${results().length<2?'disabled':''}`)+(!current().editingOnly?btn(tr(studioEdition?"另做一轮试拍":"对照试拍"),'compare',`data-id="${o.id}"`):''):quickMode()?'':btn(tr("比较设置"),'compare')}${studioEdition&&o?outfitReferenceActions(o):''}${studioEdition?directionControls(state,current(),sh,o,btn,esc):''}${o?btn(icon('download'),'download',`data-id="${o.id}" aria-label="${tr("下载当前原图")}"`):''}</div>${o?.uploaded?btn(tr("上传原图"),'photo-viewer',`data-id="${o.id}"`,'link-btn'):btn(o?.editType==='local-adjustment'?tr("修图记录 ↗"):o?tr("当时用的设置 ↗"):tr("当前设置 ↗"),o?.editType==='local-adjustment'?'photo-edit-info':o?'snapshot':'prompt',o?.editType==='local-adjustment'?`data-id="${o.id}"`:o?`data-task="${o.taskId}"`:'','link-btn')}</div>${current().editingOnly?'':`<div class="shot-strip-wrap"><div class="strip-heading"><strong>${tr("这组照片")} <span>${tr("点击查看 · 勾选生成")}</span></strong><div class="strip-actions">${current().shots.some(x=>x.removed)?btn(tr("已移出 ")+current().shots.filter(x=>x.removed).length,'removed-shots',`aria-label="${tr("找回已移出的镜头")}"`,'link-btn'):''}${btn(ui.selected.length===shots().length?tr("取消全选"):tr("全选"),'select-all','','link-btn')}</div></div><div class="shot-strip" data-shoot="${esc(current().id)}">${shots().map((x,i)=>{const outs=state.outputs.filter(o=>!o.trashed&&o.shootId===current().id&&o.shotId===x.id),task=state.tasks.filter(t=>t.shotId===x.id).at(-1);const status=['queued','running','recovering','unknown'].includes(task?.state)?tr(stateLabels[task.state]):outs.length?tr("{0} 个作品版本", outs.length):tr("尚未生成");return `<article class="shot-tile ${x.id===sh.id?'current':''}"><button class="shot-open" data-action="select-shot" data-id="${x.id}" aria-pressed="${x.id===sh.id}" aria-label="${tr("查看第{0}张 {1}", i+1, esc(shotTitle(x)))}"><span class="number">${String(i+1).padStart(2,'0')}${x.id===sh.id?tr(" · 当前"):''}</span><strong>${esc(x.titleEdited?x.title:shotTitle(x).replace(/^封面 · /,''))}</strong><span class="shot-state">${status}</span></button><div class="shot-tile-actions"><label class="shot-select"><input type="checkbox" data-select-shot="${x.id}" aria-label="${tr("勾选第{0}张用于批量生成", i+1)}" ${ui.selected.includes(x.id)?'checked':''}><span>${tr("生成")}</span></label>${btn(tr("删除"),'remove-shot',`data-id="${x.id}" aria-label="${tr("删除第{0}张镜头，可恢复", i+1)}" title="${shots().length<2?tr("至少保留一张镜头"):tr("从计划移除，可恢复；历史作品保留")}" ${shots().length<2?'disabled':''}`,'shot-remove')}</div></article>`;}).join('')}${btn('+','add-shot',`aria-label="${tr("添加一张照片")}"`,'add-tile')}</div></div>`}`;}
+function stage(){const sh=shot(),title=shotTitle(sh),number=shotNumber(),o=output(),busy=state.tasks.find(t=>t.shootId===current().id&&t.shotId===sh.id&&M.blocksStudioShot(t));return `<header class="stage-top"><div class="frame-title"><span class="number">${tr("{0}第 {1} 张", sh.removed?tr("历史"):'', number)}</span>${!sh.titleEdited&&title===tr("镜头 {0}",number)&&getLanguage()==='en'?'':esc(sh.titleEdited?title:title.replace(/^封面 · /,''))}</div><div class="row"><div class="version-tabs">${current().editingOnly?'':btn(tr("拍摄计划"),'version','data-id="plan"',`version-tab ${!o?'active':''}`)}</div>${btn(tr("本次作品 ")+shootWorks().length,'shoot-works',`aria-label="${tr("浏览本次拍摄全部作品")}"`,'stage-works-entry')}${current().editingOnly?'':btn('•••','shot-menu',`aria-label="${tr("当前照片更多操作")}"`,'icon-btn')}</div></header><div class="stage-media"><div class="stage-photo">${o?`<button class="main-photo-open" data-action="photo-viewer" data-id="${o.id}" aria-label="${tr("放大查看第{0}张，版本{1}", shotNumber(), o.revision)}"><img class="main-photo" src="${esc(o.image)}" alt="${tr("第{0}张 {1} 版本{2}", shotNumber(), esc(o.title), o.revision)}"></button><span class="image-status">${outputStatus(o)}</span><div class="photo-meta" aria-live="polite">${outputMeta(o)}</div>`:planEmpty(sh,busy)}</div>${versionRail()}</div><div class="stage-actions"><div class="row">${o?btn(current().purpose==='merchant'?(o.review==='approved'?tr("✓ 商品已核对"):tr("核对商品")):(o.picked?tr("✓ 已采用"):tr("✓ 采用这张")),'pick',`data-id="${o.id}"`,`btn ${o.picked?'active':''}`)+(studioEdition&&current().editingOnly?'':btn(icon('pencil')+tr("基础修图"),'photo-retouch',`data-id="${o.id}"`))+(studioEdition&&current().editingOnly?'':btn(localRuntime?tr("AI 修图"):tr("改画面（演示）"),'edit-result',`data-id="${o.id}"`))+btn(tr(studioEdition?'比较已有版本':'候选对比'),'candidate-compare',`data-id="${o.id}" ${results().length<2?'disabled':''}`)+(!current().editingOnly?btn(tr(studioEdition?"另做一轮试拍":"对照试拍"),'compare',`data-id="${o.id}"`):''):quickMode()?'':btn(tr("比较设置"),'compare')}${studioEdition&&o?referenceExtractionActions(o):''}${studioEdition?directionControls(state,current(),sh,o,btn,esc):''}${o?btn(icon('download'),'download',`data-id="${o.id}" aria-label="${tr("下载当前原图")}"`):''}</div>${o?.uploaded?btn(tr("上传原图"),'photo-viewer',`data-id="${o.id}"`,'link-btn'):btn(o?.editType==='local-adjustment'?tr("修图记录 ↗"):o?tr("当时用的设置 ↗"):tr("当前设置 ↗"),o?.editType==='local-adjustment'?'photo-edit-info':o?'snapshot':'prompt',o?.editType==='local-adjustment'?`data-id="${o.id}"`:o?`data-task="${o.taskId}"`:'','link-btn')}</div>${current().editingOnly?'':`<div class="shot-strip-wrap"><div class="strip-heading"><strong>${tr("这组照片")} <span>${tr("点击查看 · 勾选生成")}</span></strong><div class="strip-actions">${current().shots.some(x=>x.removed)?btn(tr("已移出 ")+current().shots.filter(x=>x.removed).length,'removed-shots',`aria-label="${tr("找回已移出的镜头")}"`,'link-btn'):''}${btn(ui.selected.length===shots().length?tr("取消全选"):tr("全选"),'select-all','','link-btn')}</div></div><div class="shot-strip" data-shoot="${esc(current().id)}">${shots().map((x,i)=>{const outs=state.outputs.filter(o=>!o.trashed&&o.shootId===current().id&&o.shotId===x.id),task=state.tasks.filter(t=>t.shotId===x.id).at(-1);const status=['queued','running','recovering','unknown'].includes(task?.state)?tr(stateLabels[task.state]):outs.length?tr("{0} 个作品版本", outs.length):tr("尚未生成");return `<article class="shot-tile ${x.id===sh.id?'current':''}"><button class="shot-open" data-action="select-shot" data-id="${x.id}" aria-pressed="${x.id===sh.id}" aria-label="${tr("查看第{0}张 {1}", i+1, esc(shotTitle(x)))}"><span class="number">${String(i+1).padStart(2,'0')}${x.id===sh.id?tr(" · 当前"):''}</span><strong>${esc(x.titleEdited?x.title:shotTitle(x).replace(/^封面 · /,''))}</strong><span class="shot-state">${status}</span></button><div class="shot-tile-actions"><label class="shot-select"><input type="checkbox" data-select-shot="${x.id}" aria-label="${tr("勾选第{0}张用于批量生成", i+1)}" ${ui.selected.includes(x.id)?'checked':''}><span>${tr("生成")}</span></label>${btn(tr("删除"),'remove-shot',`data-id="${x.id}" aria-label="${tr("删除第{0}张镜头，可恢复", i+1)}" title="${shots().length<2?tr("至少保留一张镜头"):tr("从计划移除，可恢复；历史作品保留")}" ${shots().length<2?'disabled':''}`,'shot-remove')}</div></article>`;}).join('')}${btn('+','add-shot',`aria-label="${tr("添加一张照片")}"`,'add-tile')}</div></div>`}`;}
 function planEmpty(sh,busy){const p=asset(sh.poseAsset);return `<div class="plan-empty ${p?'with-reference':''}">${p?`<img class="pose-plan-image" src="${esc(p.image)}" alt="${tr("当前镜头的动作参考")}"><span class="tag gold">${busy?tr(stateLabels[busy.state])+' · ':''}${tr("动作参考 · 不是生成结果")}</span>`:`<div class="plan-visual">${icon('camera')}</div>`}<h2>${busy?tr(stateLabels[busy.state]):tr("这一张，按你的想法拍。")}</h2><p>${busy?tr("任务已记录，你可以继续设置其他照片。"):esc(sh.note||(localRuntime?(quickMode()?tr("左侧选参考图，右侧选取景、机位与影调。"):tr("按需设置这个镜头，再生成这张。")):sh.description||tr("选一个动作，配好表情与取景，再生成这张。")))}</p>${!localRuntime&&!p&&!busy?btn(tr("从姿态图库开始"),'gallery','data-kind="pose"','btn gold'):''}</div>`;}
-function outfitReferenceActions(o) {
+function referenceExtractionActions(o) {
   if (current().purpose==='merchant') return '';
   const target='data-id="'+esc(o.id)+'"';
-  if (state.tasks.find(t=>t.id===o.taskId)?.editKind==='outfit-reference') {
-    const saved=Boolean(asset('outfit-'+o.id));
-    return btn(tr(saved?'已存为服装参考':'存为服装参考'),'save-outfit-reference',target+(saved?' disabled':''));
+  const editKind=state.tasks.find(t=>t.id===o.taskId)?.editKind;
+  const extraction=Object.values(referenceExtractions).find(item=>editKind===item.type+'-reference');
+  if (extraction) {
+    const type=extraction.type,saved=Boolean(asset(type+'-'+o.id));
+    return btn(tr(saved?'已存为{0}参考':'存为{0}参考',roleName(type)),'save-'+type+'-reference',target+(saved?' disabled':''));
   }
-  return current().editingOnly?'':btn(tr('提取服装参考图'),'extract-outfit',target);
+  return current().editingOnly?'':Object.values(referenceExtractions).map(item=>
+    btn(tr(item.title),'extract-'+item.type,target)).join('');
 }
 
-function openOutfitExtraction(id) {
+function openReferenceExtraction(id,type) {
   const item=state.outputs.find(o=>o.id===id && o.shootId===current().id && !o.trashed);
   if (!item) throw Error(tr('请先选择要修的作品'));
-  ui.dialog='outfit-reference';
+  const extraction=referenceExtractions[type];
+  ui.dialog=type+'-reference';
   const body='<div class="edit-source"><img src="'+esc(item.image)+'" alt="'+esc(item.title)+'"><div><strong>'+
-    esc(item.title)+'</strong><p>'+tr('七个镜头排在一张服装展示板上，仅使用这张原图。')+'</p></div></div>'+
-    '<label class="form-label">'+tr('提取要求')+'<textarea id="outfit-note" rows="8">'+
-    esc(item.outfitReferencePrompt??outfitReferencePrompt)+'</textarea></label>';
-  openDialog(tr('提取服装参考图'),body,btn(tr('取消'),'close')+
-    btn(tr('选择模型'),'outfit-settings','data-id="'+esc(id)+'"','btn primary'),'medium');
+    esc(item.title)+'</strong><p>'+tr(extraction.description)+'</p></div></div>'+
+    '<label class="form-label">'+tr('提取要求')+'<textarea id="'+type+'-note" rows="8">'+
+    esc(item[type+'ReferencePrompt']??extraction.prompt)+'</textarea></label>';
+  openDialog(tr(extraction.title),body,btn(tr('取消'),'close')+
+    btn(tr('选择模型'),type+'-settings','data-id="'+esc(id)+'"','btn primary'),'medium');
 }
 
-async function saveOutfitReference(id) {
-  const key='outfit-'+id;
+async function saveExtractedReference(id,type) {
+  const key=type+'-'+id;
   if (asset(key)) return;
   const item=await fullOutput(id);
   if (item.trashed || !item.original) throw Error(tr('请先取得作品原图'));
@@ -366,7 +370,7 @@ async function saveOutfitReference(id) {
   if (!response.ok) throw Error(tr('图片读取失败'));
   const image=await readImageData(await response.blob());
   if (asset(key)) return;
-  const record={id:key,type:'outfit',source:'服装参考图提取',name:item.title,
+  const record={id:key,type,source:referenceExtractions[type].source,name:item.title,
     sourceOutputId:item.id,sourceShootId:item.shootId,image};
   state.assets.push(record);
   try { await writer.save(state,ui); }
@@ -374,7 +378,7 @@ async function saveOutfitReference(id) {
     state.assets=state.assets.filter(a=>a!==record);
     throw error;
   }
-  render();toast(tr('已存入服装图库的本机素材'));
+  render();toast(tr('已存入{0}图库的本机素材',roleName(type)));
 }
 
 function editUploadIntro(){
@@ -384,11 +388,12 @@ function editUploadIntro(){
   return `<div class="edit-upload-intro"><h2>${tr('选择修图方式')}</h2><div class="edit-method-list">
     <section>${btn(tr('基础修图'),'photo-retouch',target)}<p>${tr('在本机调整亮度、色温和细节，另存为新版本。')}</p></section>
     <section>${btn(tr('提取服装参考图'),'extract-outfit',target)}<p>${tr('从这张照片制作一张七镜头服装展示板。')}</p></section>
+    <section>${btn(tr('提取姿态参考图'),'extract-pose',target)}<p>${tr(referenceExtractions.pose.description)}</p></section>
     <section>${btn(tr('AI 修图'),'edit-result',target)}<p>${tr('圈出要改的位置，提交前核对平台和用量。')}</p></section>
     </div></div>`;
 }
 function editUploadSource(){const source=state.outputs.find(o=>o.shootId===current().id&&o.uploaded&&!o.trashed);return `<div class="panel-heading"><h2>${tr('上传原图')}</h2></div>${source?`<img class="edit-upload-preview" src="${esc(source.image)}" alt="${esc(source.title)}"><p class="compact-note">${esc(source.title)}</p>`:''}${btn(tr('上传另一张图片'),'upload-edit','','btn')}`;}
-async function uploadForEditing(file, extractOutfit = false){
+async function uploadForEditing(file, extractionType){
   if(!file)return;
   const image=await readEditImage(file),previousSettings=current().nativeSettings,next=structuredClone(state);
   const sh=M.createShoot(next,{free:true,title:image.name});
@@ -399,7 +404,7 @@ async function uploadForEditing(file, extractOutfit = false){
   next.outputs.push(o);
   await writer.save(next,{...ui,dialog:null,currentShoot:sh.id,shotId:o.shotId,version:o.id});
   state=next;enterShoot(sh);
-  if(extractOutfit) openOutfitExtraction(o.id);
+  if(extractionType) openReferenceExtraction(o.id,extractionType);
   else if(!studioEdition) await nativeTasks.showEdit(o);
 }
 let preflight=null;
@@ -550,7 +555,7 @@ async function loadGallery(kind,retry=false){
   }
 }
 function isLocalReference(item) {
-  return item.source==='我的上传' || item.source==='服装参考图提取';
+  return item.source==='我的上传' || Object.values(referenceExtractions).some(extraction=>item.source===extraction.source);
 }
 function galleryItems(){
   const g=ui.gallery;
@@ -696,7 +701,7 @@ function renderGallery(){
   if(!g)return;
   if(g.posePreviewAction){posePreview(g.posePreviewAction);return;}
   if(g.preview){galleryPreview(g.preview);return;}
-  const tabs=[['online',tr("在线图库")],...(localRuntime?[['saved',tr("本机收藏")]]:[]),['local',tr(g.kind==='outfit'?'本机素材':'我的上传')],['demo',tr("本机样例")]];
+  const tabs=[['online',tr("在线图库")],...(localRuntime?[['saved',tr("本机收藏")]]:[]),['local',tr(referenceExtractions[g.kind]?'本机素材':'我的上传')],['demo',tr("本机样例")]];
   const source=g.tab==='online'?sourceUrl(g.kind):'';
   const controls=`<div class="gallery-controls"><div class="gallery-source-row">
     <div class="dialog-tabs" role="group" aria-label="${tr("素材来源")}">${tabs.map(([id,label])=>
@@ -1080,21 +1085,26 @@ async function action(el){if(creative.handleAction(el))return;const a=el.dataset
     enterShoot(sh);break;
   }
   case 'upload-edit':
-  case 'upload-outfit-reference':{
+  case 'upload-outfit-reference':
+  case 'upload-pose-reference':{
     const picker=$('#edit-upload');
-    picker.value='';picker.dataset.purpose=a;picker.click();break;
+    picker.value='';picker.dataset.extractionType=el.dataset.type||'';picker.click();break;
   }
-  case 'extract-outfit':openOutfitExtraction(id);break;
-  case 'outfit-settings':{
+  case 'extract-outfit':openReferenceExtraction(id,'outfit');break;
+  case 'extract-pose':openReferenceExtraction(id,'pose');break;
+  case 'outfit-settings':
+  case 'pose-settings':{
+    const type=a==='pose-settings'?'pose':'outfit';
     const item=state.outputs.find(o=>o.id===id);
-    const note=$('#outfit-note').value.trim();
-    if(!note)throw Error(tr('请填写服装提取要求'));
-    item.outfitReferencePrompt=note;
+    const note=$('#'+type+'-note').value.trim();
+    if(!note)throw Error(tr('请填写提取要求'));
+    item[type+'ReferencePrompt']=note;
     await writer.save(state,ui);
     closeDialog();
-    await nativeTasks.showEdit(item,note);break;
+    await nativeTasks.showEdit(item,referenceExtractions[type]);break;
   }
-  case 'save-outfit-reference':await saveOutfitReference(id);break;
+  case 'save-outfit-reference':await saveExtractedReference(id,'outfit');break;
+  case 'save-pose-reference':await saveExtractedReference(id,'pose');break;
   case 'candidate-compare':await candidateCompare.open(state.outputs.find(o=>o.id===id));break;
   case 'assets':assetsDialog();break;
   case 'references':ui.dialog='references';openDialog(localRuntime?tr("参考图"):tr("整组参考"),referencesPanel(),btn(tr("返回拍摄"),'close'),'narrow');break;
@@ -1300,7 +1310,7 @@ document.addEventListener('change',async event=>{
     if(target.isConnected){target.value=text;target.focus();}
   }catch(err){error(err);}
 });
-document.addEventListener('change',event=>{const el=event.target;try{if(el.id==='edit-upload'){uploadForEditing(el.files[0],el.dataset.purpose==='upload-outfit-reference').catch(error);return;}if(el.dataset.bagField){shot()[el.dataset.bagField]=el.value;save();render();return;}if(el.hasAttribute('data-language')){changeLanguage(el.value);return;}if(creative.handleChange(el))return;if(el.dataset.nativeSetting&&nativeTasks){nativeTasks.changeSettings(el).catch(error);return;}if(el.id==='gallery-pose-mode'){ui.gallery.poseMode=el.value;}if(el.dataset.poseGroupSelect){const id=el.dataset.poseGroupSelect;ui.gallery.selected=el.checked?[...new Set([...ui.gallery.selected,id])]:ui.gallery.selected.filter(x=>x!==id);const scroll=$('.dialog-body').scrollTop;renderGallery();$('.dialog-body').scrollTop=scroll;}if(el.dataset.poseMulti){const id=el.dataset.poseMulti;ui.gallery.poseMulti=el.checked?[...new Set([...ui.gallery.poseMulti,id])]:ui.gallery.poseMulti.filter(x=>x!==id);posePreview(ui.gallery.posePreviewAction);}if(el.dataset.selectShot){ui.selected=el.checked?[...new Set([...ui.selected,el.dataset.selectShot])]:ui.selected.filter(id=>id!==el.dataset.selectShot);save();render();}if(el.id==='gallery-category'){ui.gallery.category=el.value;resetGalleryResults();}if(el.id==='gallery-hair'){ui.gallery.hair=el.value;resetGalleryResults();}if(el.id==='gallery-system'){Object.assign(ui.gallery,{system:el.value,category:'all',limit:GALLERY_PAGE_SIZE,scroll:0});renderGallery();$('#gallery-system')?.focus({preventScroll:true});}if(el.dataset.gallerySelect){const id=el.dataset.gallerySelect;ui.gallery.selected=el.checked?[...new Set([...ui.gallery.selected,id])]:ui.gallery.selected.filter(x=>x!==id);const scroll=$('.dialog-body').scrollTop;renderGallery();$('.dialog-body').scrollTop=scroll;}if(el.hasAttribute('data-pose-mode')){shot().poseMode=el.value;save();render();}if(el.id==='file-upload')readUpload(el.files[0]).catch(error);if(el.id==='compare-light'){const ex=state.experiments.find(x=>x.id===ui.compareId);if(el.value!=='custom'){ex.conditions[1].change='光影：'+library.groups.find(g=>g.id==='light').options[Number(el.value)].prompt+'；其他设置保持';save();$('#compare-change').value=ex.conditions[1].change;}else $('#compare-change').focus();}if(el.id==='compare-repeats'){state.experiments.find(x=>x.id===ui.compareId).repeats=Number(el.value);save();compareDialog(null,false);}if(el.id==='compare-existing'){ui.compareWith=el.value;compareDialog(null,false);}if(el.id==='recipe-version')recipeDetail(ui.recipeId,el.value);if(el.id==='task-fault'){state.fault=el.value;save();}}catch(e){error(e);}});
+document.addEventListener('change',event=>{const el=event.target;try{if(el.id==='edit-upload'){uploadForEditing(el.files[0],el.dataset.extractionType).catch(error);return;}if(el.dataset.bagField){shot()[el.dataset.bagField]=el.value;save();render();return;}if(el.hasAttribute('data-language')){changeLanguage(el.value);return;}if(creative.handleChange(el))return;if(el.dataset.nativeSetting&&nativeTasks){nativeTasks.changeSettings(el).catch(error);return;}if(el.id==='gallery-pose-mode'){ui.gallery.poseMode=el.value;}if(el.dataset.poseGroupSelect){const id=el.dataset.poseGroupSelect;ui.gallery.selected=el.checked?[...new Set([...ui.gallery.selected,id])]:ui.gallery.selected.filter(x=>x!==id);const scroll=$('.dialog-body').scrollTop;renderGallery();$('.dialog-body').scrollTop=scroll;}if(el.dataset.poseMulti){const id=el.dataset.poseMulti;ui.gallery.poseMulti=el.checked?[...new Set([...ui.gallery.poseMulti,id])]:ui.gallery.poseMulti.filter(x=>x!==id);posePreview(ui.gallery.posePreviewAction);}if(el.dataset.selectShot){ui.selected=el.checked?[...new Set([...ui.selected,el.dataset.selectShot])]:ui.selected.filter(id=>id!==el.dataset.selectShot);save();render();}if(el.id==='gallery-category'){ui.gallery.category=el.value;resetGalleryResults();}if(el.id==='gallery-hair'){ui.gallery.hair=el.value;resetGalleryResults();}if(el.id==='gallery-system'){Object.assign(ui.gallery,{system:el.value,category:'all',limit:GALLERY_PAGE_SIZE,scroll:0});renderGallery();$('#gallery-system')?.focus({preventScroll:true});}if(el.dataset.gallerySelect){const id=el.dataset.gallerySelect;ui.gallery.selected=el.checked?[...new Set([...ui.gallery.selected,id])]:ui.gallery.selected.filter(x=>x!==id);const scroll=$('.dialog-body').scrollTop;renderGallery();$('.dialog-body').scrollTop=scroll;}if(el.hasAttribute('data-pose-mode')){shot().poseMode=el.value;save();render();}if(el.id==='file-upload')readUpload(el.files[0]).catch(error);if(el.id==='compare-light'){const ex=state.experiments.find(x=>x.id===ui.compareId);if(el.value!=='custom'){ex.conditions[1].change='光影：'+library.groups.find(g=>g.id==='light').options[Number(el.value)].prompt+'；其他设置保持';save();$('#compare-change').value=ex.conditions[1].change;}else $('#compare-change').focus();}if(el.id==='compare-repeats'){state.experiments.find(x=>x.id===ui.compareId).repeats=Number(el.value);save();compareDialog(null,false);}if(el.id==='compare-existing'){ui.compareWith=el.value;compareDialog(null,false);}if(el.id==='recipe-version')recipeDetail(ui.recipeId,el.value);if(el.id==='task-fault'){state.fault=el.value;save();}}catch(e){error(e);}});
 $('#sheet').addEventListener('cancel',event=>{
   if(event.defaultPrevented)return;
   if(ui.dialog==='gallery'){rememberGalleryList();galleryObserver?.disconnect();}
