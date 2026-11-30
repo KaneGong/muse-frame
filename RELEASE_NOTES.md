@@ -1,18 +1,17 @@
-# Muse Frame 0.6.1
+# Muse Frame 0.7.0
 
-- 商品套图先建款色，再开放建批。商品资料与批次分栏，窄屏顺序排列。
-- 上传照片后可选本机基础修图或 AI 局部修图。两条路径均保留原图，平台任务在确认后才提交。
-- 交付预览显示可以打包的文件和欠缺镜头，部分交付有独立提示。
-- Agent 计划接受完整 JSON 或带 Markdown 代码围栏的 JSON，英文近期作品计数支持单复数。
-- DSH 可从项目索引发现插件。[安装指南](https://github.com/KaneGong/muse-frame/blob/main/docs/agent-plugins.md)
-- Mac Apple Silicon 需 macOS 12+，为临时签名且未经 Apple 公证。Windows x64 安装器未签名。系统管理策略可能限制启动。安装包均包含运行依赖。
+从首页选择一种参考图，上传一张人物照片，核对提示词和模型后确认生成。
+
+- **服装**提取同一套穿搭的七镜头展示板，保留服装款式、长度、材质和原有配饰。
+- **姿态**提取白底、空手的素体线稿，保留姿势和必要支撑，清理手持物、楼梯及扶手等背景。
+- **环境**移除人物和随身物品，依照原有家具、光线和透视补全遮挡区域。
+
+在结果下方点「存为…参考」，即可在其他拍摄中从对应图库选用。Agent 插件可起草三类提取提示词，也可继续编排可导入的镜头计划。图像生成与保存由使用者在桌面工作台确认。
 
 ## English
 
-This update improves product setup, retouching choices and delivery review. Start from a product variant, choose local or AI editing for an uploaded photo, and see exactly which files are ready for partial delivery. Pasted shot plans can include Markdown code fences. The Apple Silicon DMG is ad-hoc signed and not notarized. The Windows x64 installer is unsigned.
+Upload one portrait from Home. Choose **Extract an outfit reference**, **Extract a pose reference**, or **Extract an environment reference**. Review the prompt and model, then confirm. Save an outfit board, an empty-handed mannequin drawing or an empty scene to its matching local gallery for reuse across shoots.
 
-## DSH 社区目录 · Community registry
+The agent plugin drafts reference extraction prompts and importable shot lists. The desktop studio handles the photo, provider submission and local gallery. [Plugin installation and examples](https://github.com/KaneGong/muse-frame/blob/v0.7.0/docs/agent-plugins.md)
 
-11 月 23 日，DSH 社区目录将 Muse Frame 收入精选，安装版本固定为 `7a19047`。实测 DSH 桌面端生成了一份三镜头计划，并成功导入 Muse Frame 0.6.1。[安装说明](https://github.com/KaneGong/muse-frame/blob/main/docs/agent-plugins.md) · [审核回执](https://github.com/majiayu000/dsh-plugin-registry/issues/138#issuecomment-7090968404)
-
-The DSH community registry accepted Muse Frame as a curated plugin at the reviewed commit. DSH Desktop generated a three-shot plan that imported into Muse Frame 0.6.1. [Installation guide](https://github.com/KaneGong/muse-frame/blob/main/docs/agent-plugins.md).
+Apple Silicon Macs require macOS 12 or later. The Mac app is ad-hoc signed and unnotarized. Windows x64 Setup is unsigned. Source, file manifest and SHA-256 checksums accompany the installers.

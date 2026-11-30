@@ -11,6 +11,6 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "main": "./dsh.mjs",
-  "files": ["dsh.mjs", "cordis.patch.yml", "plugin.json", "skills", "LICENSE"],
+  "files": ["dsh.mjs", "cordis.patch.yml", "plugin.json", "assets/mark.png", "skills", "LICENSE"],
   "dsh": {"bundle": {"patch": "./cordis.patch.yml"}}
 }

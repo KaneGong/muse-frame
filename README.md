@@ -4,11 +4,13 @@
 
 MUSE FRAME is a local AI portrait workspace for Mac and Windows. Choose a person, outfit, scene and pose, then set the framing and tone for your first photo. Advanced controls let you refine lighting, body reference and shot settings. Projects, saved images and task history stay on your computer. Confirming a task sends its selected references and prompt to your connected Lovart, LibTV or Ark account.
 
-**[Download 0.6.1](https://github.com/KaneGong/muse-frame/releases/tag/v0.6.1) · [Agent plugins](docs/agent-plugins.md) · [Install and migrate](docs/en/quick-start.md) · [简体中文](README.zh-CN.md)**
+**[Download 0.7.0](https://github.com/KaneGong/muse-frame/releases/tag/v0.7.0) · [Agent plugins](docs/agent-plugins.md) · [Install and migrate](docs/en/quick-start.md) · [简体中文](README.zh-CN.md)**
 
-## Photography studio 0.6.1
+## Photography studio 0.7.0
 
 Start a portrait series, a product batch, or a retouch from Home. Resume previous work and import a reviewed shot plan from your agent. The stable app continues to use the MUSE FRAME workspace and local port 9014. Existing Studio Preview workspaces remain separate. Portrait shoots use their own references, drafts and frame settings.
+
+From Home, upload a portrait to extract a seven-view outfit board, an empty-handed pose drawing or an empty environment. Environment extraction removes people and their belongings and fills occluded areas using the existing furniture, light and perspective. Save the chosen result to the matching local gallery for reuse in another shoot.
 
 | Download | Installation |
 | --- | --- |
@@ -27,7 +29,7 @@ Both desktop packages include their runtime. OS security policies can restrict n
 - From Home, open **Generation platform** to connect your provider. Check the selected model, the prompt and the actual reference images in generation review before submitting.
 - Open the resulting photos at full size where available, save originals, make local adjustments or submit a text-guided edit as a new task.
 
-[Get started with 0.6.1](docs/en/quick-start.md) · [Selected work and earlier Mac App screenshots](docs/showcase.md)
+[Get started with 0.7.0](docs/en/quick-start.md) · [Selected work and earlier Mac App screenshots](docs/showcase.md)
 
 ## Update and bring a workspace forward
 
@@ -41,4 +43,4 @@ Online galleries load from their source hosts. Provider availability, model para
 
 For reproducible issues, include the MUSE FRAME version, operating system, architecture and steps. Remove private images, prompts and credentials from reports. [Issues](https://github.com/KaneGong/muse-frame/issues/new/choose) · [Build](docs/en/build.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md).
 
-Software is [AGPL-3.0-only](LICENSE). The corresponding source archive, file manifest and SHA-256 checksums accompany the 0.6.1 binaries as separate files. Showcase artwork and example assets have separate terms. [Asset notices](ASSET_LICENSES.md) · [Dependency notices](THIRD_PARTY_NOTICES.md) · [Brand guidelines](TRADEMARKS.md).
+Software is [AGPL-3.0-only](LICENSE). The corresponding source archive, file manifest and SHA-256 checksums accompany the 0.7.0 binaries as separate files. Showcase artwork and example assets have separate terms. [Asset notices](ASSET_LICENSES.md) · [Dependency notices](THIRD_PARTY_NOTICES.md) · [Brand guidelines](TRADEMARKS.md).

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0 · 2026-11-30
+
+- From Home, upload a portrait to extract a seven-view outfit board, an empty-handed pose drawing or an empty environment. Environment extraction removes people and their belongings and fills occluded areas using the existing furniture, light and perspective. Save the chosen result to the matching local gallery for reuse in another shoot.
+- The agent plugin can draft an extraction prompt tailored to the intended reference.
+
 ## 0.6.1 · 2026-11-23
 
 - Start a product batch after adding its first style and color. Delivery review separates ready files and outstanding shots and identifies partial deliveries.

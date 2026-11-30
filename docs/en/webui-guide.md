@@ -1,6 +1,6 @@
 # Muse Frame WebUI guide
 
-For the current studio, see [Getting started with 0.6.1](quick-start.md). The illustrated walkthrough below is archived.
+For the current studio, see [Getting started with 0.7.0](quick-start.md). The illustrated walkthrough below is archived.
 
 For 0.5.0-beta.5. Walk through one outfit photo for social media, from selecting four references to downloading the original.
 

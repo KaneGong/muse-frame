@@ -1,68 +1,40 @@
-# Muse Frame shot planner · Agent 拍摄计划
+# Muse Frame · Agent 拍摄与参考图
 
-Muse Frame 0.6 接受由 Agent 草拟的 1 至 12 镜头人像计划。可以先在对话里调整张数、构图和拍摄要求，满意后把计划文件拖入系统文件选择器，或将 JSON 粘贴至首页「导入 Agent 拍摄计划」。预览后点「建立独立拍摄」，在本机选人物、服装和参考，再核对生成数量及平台费用。
+插件支持两种请求。要做拍摄计划，可以在对话中编排 1 至 12 个镜头，再把 JSON 导入工作台。要准备参考图，可以让 Agent 针对照片和用途写提取提示词。照片、平台选择、生成确认和图库保存在 Muse Frame 桌面端完成。
 
-## ChatGPT 与 Codex
+例如，对 Agent 说「我要把一个坐在楼梯上看书的人放进咖啡馆。请写姿态提取提示词，双手留空，保留重心，去掉楼梯」。把返回的提示词用于桌面首页的「提取姿态参考图」，选择一张人物照并核对生成条件。生成后点「存为姿态参考」，再给新拍摄选择咖啡馆环境。服装和环境参考图有各自的提取与保存入口。
 
-本仓提供 skills-only 插件。支持仓库插件源的 Codex 可以使用下列命令，然后在新对话里调用 Muse Frame。ChatGPT 桌面端如提供仓库插件源，选择本仓源并安装 Muse Frame。网页或移动端的公共插件发现依赖 OpenAI 目录审核；GitHub 下载本身不会使插件进入公共目录。
+## Codex
+
+从项目插件源安装 0.7.0，然后在新对话调用 Muse Frame。
 
 ```sh
-codex plugin marketplace add KaneGong/muse-frame --ref v0.6.1
+codex plugin marketplace add KaneGong/muse-frame --ref v0.7.0
 codex plugin add muse-frame@muse-frame-studio
 ```
 
 ## DeepSeek Harness
 
-DSH 社区目录已将 Muse Frame 收入精选，审核固定在 `7a19047`。[维护者确认](https://github.com/majiayu000/dsh-plugin-registry/issues/138#issuecomment-7090968404) · [社区插件市场](https://plugin.dshdesk.com/)
-
-### 从 npm 安装独立插件
-
-在 DSH 桌面端打开「插件 → 添加插件 → 安装第三方插件」，输入 `muse-frame-shot-planner@0.6.0`，安装后点「立即启用」。DSH Web 用户也可以运行下列命令。[npm 发布包](https://www.npmjs.com/package/muse-frame-shot-planner)
-
-```sh
-dsh plugin --profile web add muse-frame-shot-planner@0.6.0
-```
-
-Awesome DSH Plugin 有独立的审核和索引发布流程。[查看该市场的收录进度](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/18057)
-
-### 安装社区审核的 GitHub 归档
-
-在 DeepSeek Harness 桌面端，打开「插件」，从「添加插件」下拉菜单选择「安装第三方插件」。把下面的地址粘贴到「包名或地址」，点击「安装」，完成后选「立即启用」。
-
-```text
-https://github.com/KaneGong/muse-frame/archive/7a19047e8c968ada024ff8c8ddc1bbf85ad1ea88.tar.gz
-```
-
-使用 DSH Web 的用户可在命令行安装同一份归档，然后重新打开该 profile：
-
-```sh
-dsh plugin --profile web add https://github.com/KaneGong/muse-frame/archive/7a19047e8c968ada024ff8c8ddc1bbf85ad1ea88.tar.gz
-```
-
-在新对话里请 DSH 用 Muse Frame 做拍摄计划。桌面发行页另附独立插件 `muse-frame-shot-planner-0.6.0.tgz`，与社区根包 `muse-frame` 0.6.1 提供同一技能，任选一种安装即可。[独立插件下载](https://github.com/KaneGong/muse-frame/releases/download/v0.6.1/muse-frame-shot-planner-0.6.0.tgz)
-
-### 在 DSH 内搜索安装
-
-1. 打开「插件 → 发现」。若还没有「发现」标签，打开「插件 → 实验性插件 → 更多」，启用「自定义插件市场」（Custom plugin markets），再返回插件页。
-2. 在「发现」里选择「添加索引源」，粘贴下方的 Muse Frame 项目索引地址。一台新安装的 DSH 可能显示空白市场列表。
-3. 在该索引内搜索 **Muse Frame**，点击「安装」。核对作者 **KaneGong**、提交 `7a19047`、目录 `plugins/muse-frame`，然后「立即启用」。在「已安装」可以看到 `muse-frame-shot-planner`。如已通过上方归档启用同一技能，可直接开始对话。
+在「插件 → 发现」启用自定义插件市场、添加下方项目索引，搜索 **Muse Frame**，选择 0.7.0 并安装、启用。此索引由项目维护。
 
 ```text
 https://raw.githubusercontent.com/KaneGong/muse-frame/main/plugins/dsh-index.json
 ```
 
-这个索引由 Muse Frame 项目维护。DSH 社区公共市场有独立的搜索目录。[社区发布进度](https://github.com/majiayu000/dsh-plugin-registry/issues/138)
+也可以在「安装第三方插件」填写以下独立插件包地址，或在命令行运行：
 
-## 示例
+```sh
+dsh plugin --profile web add https://github.com/KaneGong/muse-frame/releases/download/v0.7.0/muse-frame-shot-planner-0.7.0.tgz
+```
 
-对 Agent 说「用 Muse Frame 做一组三张的雨后街拍。保持人物和服装一致，第一张全身，第二张半身，第三张拍肩包细节」。在桌面预览页可查看每个镜头的文字，再确认创建。支持同一技能格式的其他 Agent 可使用 [shot-planner](../plugins/muse-frame/skills/shot-planner/SKILL.md)。当前插件通过计划文件与桌面交换创作文字。
+如使用 npm 包名安装，可在 npm 版本页核对当前可用版本。DSH 社区各自审核、更新目录。先前的社区审核固定在提交 `7a19047`。[npm 版本](https://www.npmjs.com/package/muse-frame-shot-planner?activeTab=versions) · [Awesome DSH Plugin](https://awesome-dsh-plugin.com/) · [DSH 社区目录](https://plugin.dshdesk.com/) · [历史审核回执](https://github.com/majiayu000/dsh-plugin-registry/issues/138#issuecomment-7090968404)
+
+## 导入镜头计划
+
+在对话中调整取景、光线和服装连贯性后，保存 Agent 给出的 JSON 文件或复制完整 JSON。打开桌面首页「导入 Agent 拍摄计划」，预览后点「建立独立拍摄」。在新拍摄中选择参考图，并核对生成数量及平台费用。其他可加载同一技能格式的 Agent 可读取 [shot-planner](../plugins/muse-frame/skills/shot-planner/SKILL.md)。
 
 ## English
 
-Use the Muse Frame plugin to draft a portrait series. Download the JSON or copy the JSON block. In Muse Frame 0.6+, choose **Import agent shot plan → Review plan → Create separate shoot**. Add your reference images locally and review provider costs before submitting. The [DSH community registry](https://plugin.dshdesk.com/) accepted the planner as a curated entry at commit `7a19047`. In DSH Desktop, choose **Plugins → Add plugin → Install third-party plugin**, paste the archive URL above, install it, then choose **Enable now**. In DSH Web, use the command above. The standalone release archive and the curated root package load the same skill. [Reviewer confirmation](https://github.com/majiayu000/dsh-plugin-registry/issues/138#issuecomment-7090968404).
+Use the Codex marketplace commands above, or install the standalone archive in DeepSeek Harness. In DSH Desktop, open **Plugins → Discover**, enable custom plugin markets if needed, add the project index above, search for Muse Frame and enable version 0.7.0. The [npm version list](https://www.npmjs.com/package/muse-frame-shot-planner?activeTab=versions) and the community catalogs track their own publication status.
 
-For an npm install, enter `muse-frame-shot-planner@0.6.0` in **Install third-party plugin** or run `dsh plugin --profile web add muse-frame-shot-planner@0.6.0`. [npm package](https://www.npmjs.com/package/muse-frame-shot-planner) · [Awesome DSH Plugin submission](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/18057)
-
-To install from search, go to **Plugins → Discover**. If the tab is missing, open **Plugins → Experimental plugins → More**, turn on **Custom plugin markets**, and return to Plugins. Choose **Add index source**, paste the project index URL shown above, and search for **Muse Frame**. Choose **Install**, check the author (KaneGong), commit (`7a19047`) and directory (`plugins/muse-frame`), then select **Enable now**. This search uses the Muse Frame project index. The community directory publishes its own search data. [Community listing status](https://github.com/majiayu000/dsh-plugin-registry/issues/138)
-
-Codex users can install the repo marketplace with the commands above. ChatGPT public directory submission is on hold.
+Ask for a portrait shot list to review and import, or request a reference extraction prompt. For example, ask for an empty-handed pose drawing of a sitter while removing their book and the stairs. Open **Extract a pose reference** in Muse Frame, choose the photo, review the prompt and model, then confirm. Save the result to the pose gallery and select a new environment in your shoot. Outfit boards and empty environments follow the same process. The desktop handles image generation and gallery writes. ChatGPT public directory submission remains on hold.

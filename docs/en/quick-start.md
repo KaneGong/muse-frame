@@ -3,12 +3,14 @@
 ## Install the local WebUI
 
 1. On an **Apple Silicon Mac**, open the DMG, drag `Muse Frame.app` into Applications and double-click it. The app is ad-hoc signed and lacks Apple notarization. Requires macOS 12 or later. [Apple's guidance for opening an app](https://support.apple.com/en-us/102445).
-2. On **Windows x64**, open the Setup executable and confirm installation for your Windows user. It launches Muse Frame after setup and adds a Start menu entry. The installer and launcher are unsigned. [Windows x64 automated checks](https://github.com/KaneGong/muse-frame/actions/runs/45103467249) passed.
+2. On **Windows x64**, open the Setup executable and confirm installation for your Windows user. It launches Muse Frame after setup and adds a Start menu entry. The installer and launcher are unsigned. [Windows x64 automated checks](https://github.com/KaneGong/muse-frame/actions/workflows/checks.yml?query=branch%3Arelease%2Freference-extraction-0.7.0) passed.
 3. Muse Frame opens in your default browser. Closing the tab leaves the local service running. Double-click the launcher to reopen it. To stop the service, finish active jobs and use **Home → Workspace migration and backup → Quit Muse Frame**.
 
 Choose the interface language in the upper right. To generate, connect your own Lovart, LibTV or Ark account, create a shoot and choose your references. Start with one shot. In the generation review, check the model, parameters, reference images and order, and prompt. Submitting sends that material to your provider and uses your provider credits.
 
 ## Start from Home
+
+From Home, upload a portrait to extract a seven-view outfit board, an empty-handed pose drawing or an empty environment. Environment extraction removes people and their belongings and fills occluded areas using the existing furniture, light and perspective. Save the chosen result to the matching local gallery for reuse in another shoot.
 
 - **Shoot a portrait series.** Choose a shooting plan, review the person and outfit references, then select a shot and check it before generation.
 - **Create product photos.** Add the first product variant and its reference photos, create a batch, then review the accepted files and outstanding shots before saving a delivery.
