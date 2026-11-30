@@ -57,8 +57,38 @@ async function verify() {
     }
     const select = (id) => studio.locator('[data-action="' + id + '"]').first();
     await select('connections').waitFor({timeout: 120000});
-    await select('connections').click();
     const sheet = studio.locator('#sheet');
+    const start = Date.now();
+    const history = [];
+    const note = event => history.push([Date.now()-start, event]);
+    const relevant = url => ['/api/state','/api/design-jobs','/api/lovart-login'].includes(new URL(url).pathname);
+    page.on('request', r => { if (relevant(r.url())) note('request ' + new URL(r.url()).pathname); });
+    page.on('response', r => { if (relevant(r.url())) note('response ' + new URL(r.url()).pathname + ' ' + r.status()); });
+    page.on('console', m => { if (m.text().startsWith('mf-input:')) note(m.text()); });
+    page.on('pageerror', e => note('pageerror ' + e.name));
+    const frame = await page.locator('iframe[title="Muse Frame 摄影工作台"]').elementHandle();
+    const content = await frame.contentFrame();
+    const provider = sheet.locator('[data-action="native-platform"][data-id="lovart"]');
+    for (let pass = 0; pass < 5; pass++) {
+      if (pass > 0) {
+        await sheet.locator('footer [data-action="close"]').click();
+        await content.goto(content.url(), {waitUntil:'commit'});
+        await select('connections').waitFor({timeout:30000});
+      }
+      await content.evaluate(() => {
+        for (const name of ['pointerdown','pointerup','click']) document.addEventListener(name, e => {
+          console.log('mf-input:' + name + ':' + (e.target.closest('[data-action]')?.dataset.action || '(other)'));
+        }, true);
+      });
+      note('select connections: ' + pass);
+      await select('connections').click();
+      try { await provider.waitFor({timeout:10000}); }
+      catch(error) {
+        console.log('First click diagnostic', JSON.stringify(history));
+        console.log('Panel state', await sheet.evaluate(d => ({open:d.open,heading:d.querySelector('h2')?.textContent})));
+        throw error;
+      }
+    }
     for (const id of ['lovart','libtv','ark'])
       await sheet.locator('[data-action="native-platform"][data-id="' + id + '"]').waitFor();
     await sheet.locator('footer [data-action="close"]').click();
