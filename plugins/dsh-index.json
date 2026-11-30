@@ -9,8 +9,8 @@
       "name": "muse-frame-shot-planner",
       "title": "Muse Frame",
       "description": {
-        "en": "Plan portrait shots for the Muse Frame studio.",
-        "zh": "编排人像镜头，导入映象所工作台。"
+        "en": "Draft portrait shot lists and extraction prompts for outfit, pose and environment references in Muse Frame.",
+        "zh": "编排人像镜头，为服装展示板、空手姿态线稿和无人环境图准备提取提示词。"
       },
       "author": "KaneGong",
       "homepage": "https://github.com/KaneGong/muse-frame/blob/main/docs/agent-plugins.md",
@@ -19,6 +19,17 @@
         "directory": "plugins/muse-frame"
       },
       "versions": [
+        {
+          "version": "0.7.0",
+          "publishTimestamp": 1796019997,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/KaneGong/muse-frame",
+            "commit": "1db1d18e1a08b7118d6859a8503604a7d5645fe5",
+            "path": "plugins/muse-frame"
+          },
+          "engines": {}
+        },
         {
           "version": "0.6.0",
           "publishTimestamp": 1795404062,
