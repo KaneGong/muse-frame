@@ -1,7 +1,5 @@
 # Muse Frame · Agent 拍摄与参考图
 
-0.7.0 的对话插件支持两种请求。要做拍摄计划，可以在对话中编排 1 至 12 个镜头，再把 JSON 导入工作台。要准备参考图，可以让 Agent 针对照片和用途写提取提示词。照片、平台选择、生成确认和图库保存在 Muse Frame 桌面端完成。
-
 ## DSH 内置工作台 · 插件 0.8.0
 
 在 DSH 的「插件 → 发现」中搜索 **Muse Frame**，选中 **0.8.0** 并安装、启用。可搜索到哪些条目由该 DSH 已添加的索引决定。若所用公共目录仍显示旧版，可以从「安装第三方插件」粘贴[公开插件安装包](https://github.com/KaneGong/muse-frame/releases/download/dsh-v0.8.0/muse-frame-shot-planner-0.8.0.tgz)的链接。也可使用下方 Muse Frame 项目索引。
@@ -12,7 +10,7 @@
 
 **English.** In the 0.8.0 DSH plugin, open **Muse Frame** in the DSH sidebar or **More**. The published plugin archive includes the studio. First launch verifies and unpacks it. Git-source installations fetch the same verified release automatically. Connect a drawing platform, choose an extraction on Home, upload a photo, review the model and usage, then generate and save to the corresponding local gallery. The panel uses the Python runtime bundled with DSH Desktop.
 
-## 第一次从 DSH 使用 0.7.0
+## 旧版 0.7.0 对话插件的用法
 
 安装 `muse-frame-shot-planner@0.7.0` 后，在 DSH **新会话**里即可请 `shot-planner` 写镜头计划或提取提示词。看到插件页显示「运行中」，说明这项对话技能已启用。上传照片、连接绘图平台与保存图片使用单独的 Muse Frame 本机工作台。
 
@@ -39,19 +37,13 @@ codex plugin add muse-frame@muse-frame-studio
 https://raw.githubusercontent.com/KaneGong/muse-frame/main/plugins/dsh-index.json
 ```
 
-也可以在「安装第三方插件」填写以下独立插件包地址，或在命令行运行：
+也可以在「安装第三方插件」粘贴 0.8.0 工作台安装包的地址。使用 DSH Web 命令行时可运行以下命令。
 
 ```sh
-dsh plugin --profile web add https://github.com/KaneGong/muse-frame/releases/download/v0.7.0/muse-frame-shot-planner-0.7.0.tgz
+dsh plugin --profile web add https://github.com/KaneGong/muse-frame/releases/download/dsh-v0.8.0/muse-frame-shot-planner-0.8.0.tgz
 ```
 
-也可在 DSH 桌面「安装第三方插件」输入 `muse-frame-shot-planner@0.7.0`，安装后选择「立即启用」。在 DSH Web 运行：
-
-```sh
-dsh plugin --profile web add muse-frame-shot-planner@0.7.0
-```
-
-0.7.0 的公开 npm 包已在新的 DSH Web 环境验证安装。两份社区目录分别处理这次更新。[npm 0.7.0](https://www.npmjs.com/package/muse-frame-shot-planner/v/0.7.0) · [Awesome DSH Plugin 更新](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/20009) · [DSH 社区目录更新](https://github.com/majiayu000/dsh-plugin-registry/issues/162)
+两个公共社区索引分别维护其上架条目和更新进度。[Awesome DSH Plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/20009) · [DSH 社区目录](https://github.com/majiayu000/dsh-plugin-registry/pull/161)
 
 ## 导入镜头计划
 
@@ -59,9 +51,9 @@ dsh plugin --profile web add muse-frame-shot-planner@0.7.0
 
 ## English
 
-Use the Codex marketplace commands above, or install the standalone archive in DeepSeek Harness. In DSH Desktop, open **Plugins → Discover**, enable custom plugin markets if needed, add the project index above, search for Muse Frame and enable version 0.7.0. The npm command above installs the verified [0.7.0 package](https://www.npmjs.com/package/muse-frame-shot-planner/v/0.7.0). The two community update requests are linked above.
+In DSH Desktop, go to **Plugins → Discover**, search for **Muse Frame** in a configured public index and install **0.8.0**. You can also add the project index listed above. If your community index still lists an older version, use **Install third-party plugin** with the public 0.8.0 archive URL above. Open **Muse Frame** in the DSH sidebar or **More**.
 
-**First use from DSH.** Enabling the plugin makes the `shot-planner` skill available in a new chat. To work with images, launch **Muse Frame** from Applications on Mac or the Windows Start menu. First-time users can download the [0.7.0 desktop installer](https://github.com/KaneGong/muse-frame/releases/tag/v0.7.0) for Apple silicon or Windows x64. The launcher opens the studio in your default browser. [Desktop setup](en/quick-start.md)
+The earlier **0.7.0** chat skill drafts prompts and plans and uses the separate desktop studio for image work. The Codex marketplace commands above install that planning skill.
 
 On the studio home screen, open **Generation platform** and choose one provider. For **Lovart** or **LibTV**, select **Authorize platform**, finish the provider login, then choose **Connect / refresh**. For **Volcengine Ark**, enter your API key in the studio and choose **Apply key and connect**. Select a compatible model from the catalog and review the generation before submitting. After it completes, choose a result and save it to the matching gallery.
 

@@ -5,6 +5,10 @@ on:
       package:
         description: Published plugin package to install (leave blank to build this commit)
         required: false
+      desktop:
+        description: Verify the native Electron window on disposable cloud workers
+        type: boolean
+        default: false
   push:
     branches: [feature/dsh-studio-0.8]
     paths: ['plugins/muse-frame/**', 'scripts/*dsh*', '.github/workflows/dsh-studio.yml']
@@ -31,6 +35,7 @@ jobs:
       - name: Install in the official DSH host and test the studio panel
         shell: bash
         env:
+          DESKTOP: ${{ inputs.desktop }}
           PUBLIC_PACKAGE: ${{ inputs.package }}
         run: |
           set -eu
@@ -46,4 +51,8 @@ jobs:
             python scripts/pack_dsh_studio.py --output dist
             candidate=$(python -c "from pathlib import Path; print(next(Path('dist').glob('*.tgz')).resolve())")
           fi
-          python scripts/verify_dsh_distribution.py "$candidate" --ui scripts/verify_dsh_panel.cjs
+          if [ "$DESKTOP" = true ]; then
+            python scripts/verify_dsh_distribution.py "$candidate" --desktop --ui scripts/verify_dsh_desktop.cjs
+          else
+            python scripts/verify_dsh_distribution.py "$candidate" --ui scripts/verify_dsh_panel.cjs
+          fi
