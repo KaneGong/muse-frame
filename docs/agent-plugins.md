@@ -2,6 +2,14 @@
 
 插件支持两种请求。要做拍摄计划，可以在对话中编排 1 至 12 个镜头，再把 JSON 导入工作台。要准备参考图，可以让 Agent 针对照片和用途写提取提示词。照片、平台选择、生成确认和图库保存在 Muse Frame 桌面端完成。
 
+## 第一次从 DSH 使用
+
+安装 `muse-frame-shot-planner@0.7.0` 后，在 DSH **新会话**里即可请 `shot-planner` 写镜头计划或提取提示词。看到插件页显示「运行中」，说明这项对话技能已启用。上传照片、连接绘图平台与保存图片使用单独的 Muse Frame 本机工作台。
+
+1. **打开工作台。** 已安装的用户从 Mac「应用程序」或 Windows 开始菜单启动 **Muse Frame**。它会打开默认浏览器。新用户先下载 [Muse Frame 0.7.0 桌面安装包](https://github.com/KaneGong/muse-frame/releases/tag/v0.7.0)，Apple 芯片 Mac 选 DMG，Windows x64 选 Setup.exe。启动器打开的页面就是操作台。关掉页面后可以再次启动 Muse Frame 打开它。[安装步骤](zh-CN/quick-start.md)
+2. **接通一个绘图平台。** 在工作首页点「绘图平台」。使用 **Lovart** 或 **LibTV** 时，选择平台，点「平台授权」，在平台页面完成授权后返回，点「连接／刷新目录」。使用 **火山方舟** 时，在工作台的「方舟 API Key」框输入自己的密钥，点「应用 Key 并连接」。模型目录出现后，选择支持本次任务的模型。账号授权和密钥输入均在平台页面或本机工作台完成。
+3. **生成并保存一张参考图。** 在工作首页点「提取服装参考图」「提取姿态参考图」或「提取环境参考图」，选择本地照片。可沿用内置提示词，也可换成 DSH 为这张照片写的提示词。核对参考图、模型和预计用量后确认生成，再从结果里选图，点「存为服装参考」「存为姿态参考」或「存为环境参考」。下次拍摄时从对应图库选用。
+
 例如，对 Agent 说「我要把一个坐在楼梯上看书的人放进咖啡馆。请写姿态提取提示词，双手留空，保留重心，去掉楼梯」。把返回的提示词用于桌面首页的「提取姿态参考图」，选择一张人物照并核对生成条件。生成后点「存为姿态参考」，再给新拍摄选择咖啡馆环境。服装和环境参考图有各自的提取与保存入口。
 
 ## Codex
@@ -33,7 +41,7 @@ dsh plugin --profile web add https://github.com/KaneGong/muse-frame/releases/dow
 dsh plugin --profile web add muse-frame-shot-planner@0.7.0
 ```
 
-0.7.0 的公开 npm 包已在新的 DSH Web 环境验证安装。两份社区目录分别处理这次更新。[npm 0.7.0](https://www.npmjs.com/package/muse-frame-shot-planner/v/0.7.0) · [Awesome DSH Plugin 更新](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/20009) · [DSH 社区目录更新](https://github.com/majiayu000/dsh-plugin-registry/issues/160)
+0.7.0 的公开 npm 包已在新的 DSH Web 环境验证安装。两份社区目录分别处理这次更新。[npm 0.7.0](https://www.npmjs.com/package/muse-frame-shot-planner/v/0.7.0) · [Awesome DSH Plugin 更新](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/20009) · [DSH 社区目录更新](https://github.com/majiayu000/dsh-plugin-registry/issues/162)
 
 ## 导入镜头计划
 
@@ -42,5 +50,9 @@ dsh plugin --profile web add muse-frame-shot-planner@0.7.0
 ## English
 
 Use the Codex marketplace commands above, or install the standalone archive in DeepSeek Harness. In DSH Desktop, open **Plugins → Discover**, enable custom plugin markets if needed, add the project index above, search for Muse Frame and enable version 0.7.0. The npm command above installs the verified [0.7.0 package](https://www.npmjs.com/package/muse-frame-shot-planner/v/0.7.0). The two community update requests are linked above.
+
+**First use from DSH.** Enabling the plugin makes the `shot-planner` skill available in a new chat. To work with images, launch **Muse Frame** from Applications on Mac or the Windows Start menu. First-time users can download the [0.7.0 desktop installer](https://github.com/KaneGong/muse-frame/releases/tag/v0.7.0) for Apple silicon or Windows x64. The launcher opens the studio in your default browser. [Desktop setup](en/quick-start.md)
+
+On the studio home screen, open **Generation platform** and choose one provider. For **Lovart** or **LibTV**, select **Authorize platform**, finish the provider login, then choose **Connect / refresh**. For **Volcengine Ark**, enter your API key in the studio and choose **Apply key and connect**. Select a compatible model from the catalog and review the generation before submitting. After it completes, choose a result and save it to the matching gallery.
 
 Ask for a portrait shot list to review and import, or request a reference extraction prompt. For example, ask for an empty-handed pose drawing of a sitter while removing their book and the stairs. Open **Extract a pose reference** in Muse Frame, choose the photo, review the prompt and model, then confirm. Save the result to the pose gallery and select a new environment in your shoot. Outfit boards and empty environments follow the same process. The desktop handles image generation and gallery writes. ChatGPT public directory submission remains on hold.
