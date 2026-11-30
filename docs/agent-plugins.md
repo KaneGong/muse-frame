@@ -2,13 +2,13 @@
 
 0.7.0 的对话插件支持两种请求。要做拍摄计划，可以在对话中编排 1 至 12 个镜头，再把 JSON 导入工作台。要准备参考图，可以让 Agent 针对照片和用途写提取提示词。照片、平台选择、生成确认和图库保存在 Muse Frame 桌面端完成。
 
-## DSH 内置工作台 · 0.8.0 预览
+## DSH 内置工作台 · 插件 0.8.0
 
-安装独立的 `muse-frame-shot-planner-0.8.0-preview.1.tgz` 后，打开 DSH 侧栏的 **Muse Frame**。侧栏折叠时在「更多」找这个入口。公开发行的插件安装包内含工作台。首次打开会校验并展开运行文件。从 Git 源码安装时，插件会自动从项目发行页获取同一份文件。工作台使用 DSH Desktop 自带的 Python 环境。下次启动可直接使用缓存。
+安装独立的 `muse-frame-shot-planner-0.8.0.tgz` 后，打开 DSH 侧栏的 **Muse Frame**。侧栏折叠时在「更多」找这个入口。公开发行的插件安装包内含工作台。首次打开会校验并展开运行文件。从 Git 源码安装时，插件会自动从项目发行页获取同一份文件。工作台使用 DSH Desktop 自带的 Python 环境。下次启动可直接使用缓存。
 
 从面板首页打开「绘图平台」，按个人账号接通 Lovart、LibTV 或火山方舟中的一个。在首页选择「提取服装参考图」「提取姿态参考图」或「提取环境参考图」，选照片，核对提示词、模型和用量，确认生成。选中结果后点「存为服装参考」「存为姿态参考」或「存为环境参考」。保存的内容在相应图库的「本机素材」里。图库在这台机器的 DSH 数据目录中，独立于已有 MF 桌面工作区。
 
-**English.** In the 0.8.0 preview, open **Muse Frame** in the DSH sidebar or **More**. The published plugin archive includes the studio. First launch verifies and unpacks it. Git-source installations fetch the same verified release automatically. Connect a drawing platform, choose an extraction on Home, upload a photo, review the model and usage, then generate and save to the corresponding local gallery. The panel uses the Python runtime bundled with DSH Desktop.
+**English.** In the 0.8.0 DSH plugin, open **Muse Frame** in the DSH sidebar or **More**. The published plugin archive includes the studio. First launch verifies and unpacks it. Git-source installations fetch the same verified release automatically. Connect a drawing platform, choose an extraction on Home, upload a photo, review the model and usage, then generate and save to the corresponding local gallery. The panel uses the Python runtime bundled with DSH Desktop.
 
 ## 第一次从 DSH 使用 0.7.0
 

@@ -1,7 +1,7 @@
 {
   "name": "muse-frame-shot-planner",
   "description": "Muse Frame portrait studio inside DeepSeek Harness, with an importable shot planner",
-  "version": "0.8.0-preview.1",
+  "version": "0.8.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/KaneGong/muse-frame.git",
@@ -42,5 +42,11 @@
   "dependencies": {
     "@deepseek-ai/dsh-typert-protocol": "0.2.1-rc.2",
     "@deepseek-ai/cordis": "~4.0.5"
-  }
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "photography",
+    "muse-frame"
+  ]
 }
