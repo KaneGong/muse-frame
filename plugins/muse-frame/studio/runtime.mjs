@@ -5,6 +5,12 @@ import path from 'node:path';
 import {createInterface} from 'node:readline';
 import {fileURLToPath} from 'node:url';
 
+const stageLabels = {
+  download: '正在下载工作台资源…',
+  verify: '正在校验工作台资源…',
+  unpack: '正在展开工作台资源',
+  start: '正在启动本机摄影工作台…',
+};
 const bootstrap = fileURLToPath(new URL('./runtime.py', import.meta.url));
 const relativePython = process.platform === 'win32' ? ['python.exe'] : ['bin', 'python3'];
 
@@ -59,6 +65,12 @@ export class StudioRuntime {
     let failure = '';
     createInterface({input:child.stderr}).on('line', line => { if (line.trim()) failure = line.trim().slice(0,320); });
     createInterface({input:child.stdout}).on('line', line => {
+      const update = /^progress (download|verify|unpack|start) (\d+)$/.exec(line.trim());
+      if (update && !this.disposed) {
+        const [, stage, amount] = update;
+        const message = stage === 'unpack' ? stageLabels[stage] + ' ' + amount + '%' : stageLabels[stage];
+        this.status = {phase:'preparing', message};
+      }
       if (/^http:\/\/127\.0\.0\.1:\d+\/$/.test(line.trim()) && !this.disposed)
         this.status = {phase:'ready', url:line.trim()};
     });

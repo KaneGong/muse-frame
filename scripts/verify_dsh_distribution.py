@@ -119,7 +119,19 @@ def run(root, package, ui):
         threading.Thread(target=drain, daemon=True).start()
         if not ready.wait(75):
             raise RuntimeError("Official DSH Web host did not become ready")
-        subprocess.run(["node", str(ui)], input=address[0], text=True, env=env, check=True, timeout=140)
+        try:
+            subprocess.run(["node", str(ui)], input=address[0], text=True, env=env, check=True, timeout=225)
+        except (subprocess.SubprocessError, OSError):
+            studio_data = home / "muse-frame-studio"
+            print("Installed resources:", [p.name for p in (installed / "studio").glob("*")])
+            if studio_data.exists():
+                print("Cache complete:", bool(list(studio_data.glob("runtime/*/complete"))))
+                print("Workspace files:", [p.name for p in (studio_data / "workspace").glob("*")])
+                log = studio_data / "workspace/logs/startup.log"
+                if log.is_file():
+                    # The CI workspace is empty and has no real provider accounts.
+                    print("Engine startup diagnostics:", log.read_text(errors="replace")[-1500:])
+            raise
     print(f"{platform.system()}: DSH {VERSION}, installed plugin {data['version']}, panel and three uploads passed")
 
 

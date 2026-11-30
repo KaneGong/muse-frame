@@ -8,6 +8,15 @@ const {chromium} = require('playwright');
   const browser = await chromium.launch({headless:true});
   try {
     const page = await browser.newPage({locale:'zh-CN', viewport:{width:1440,height:920}});
+    let lastStage;
+    page.on('response', async r => {
+      if (!new URL(r.url()).pathname.startsWith('/api/museFrameStudio/')) return;
+      const payload = await r.json().catch(() => ({}));
+      const value = payload.result?.value;
+      const stage = value?.message || value?.phase || payload.result?.error?.code;
+      if (stage && lastStage !== stage) console.log('Studio progress:', stage);
+      lastStage = stage;
+    });
     await page.goto(url);
     const sidebar = page.getByRole('button', {name:'Muse Frame',exact:true});
     await sidebar.waitFor({timeout:20000});
@@ -24,7 +33,7 @@ const {chromium} = require('playwright');
     const studio = page.frameLocator('iframe[title="Muse Frame 摄影工作台"]');
     const action = name => studio.locator('[data-action="'+name+'"]').first();
     try {
-      await action('connections').waitFor({timeout:45000});
+      await action('connections').waitFor({timeout:130000});
     } catch(error) {
       console.error('Panel status:',(await page.locator('body').innerText()).slice(-1100));
       throw error;

@@ -47,8 +47,7 @@ window.__ModuleLoader__.load({
       }
       return h('section',{style:{margin:'auto',padding:28,maxWidth:540}},
         h('h1',null,'Muse Frame'),
-        h('p',{role:'status'},status.phase === 'failed' ? status.message :
-          '正在准备摄影工作台。首次打开需要校验并展开运行文件。'),
+        h('p',{role:'status'},status.message || '正在准备摄影工作台。首次打开需要校验并展开运行文件。'),
         status.phase === 'failed' && h('button',{onClick:retry},'重试'));
     }
 

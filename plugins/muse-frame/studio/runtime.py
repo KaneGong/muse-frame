@@ -19,6 +19,10 @@ URL = f"https://github.com/KaneGong/muse-frame/releases/download/v{VERSION}/{ARC
 ROOT = f"muse-frame-{VERSION}/"
 
 
+def progress(stage, amount=0):
+    print(f"progress {stage} {amount}", flush=True)
+
+
 def prepare(cache):
     cache.mkdir(parents=True, exist_ok=True)
     release = cache / DIGEST
@@ -29,17 +33,22 @@ def prepare(cache):
         archive = staging / "source.zip"
         digest = hashlib.sha256()
         packaged = Path(__file__).with_name(ARCHIVE)
+        progress("verify" if packaged.is_file() else "download")
         source = packaged.open("rb") if packaged.is_file() else urllib.request.urlopen(URL, timeout=45)
         with source as response, archive.open("wb") as out:
             for chunk in iter(lambda: response.read(1024 * 1024), b""):
                 digest.update(chunk)
                 out.write(chunk)
+        progress("unpack")
         if digest.hexdigest() != DIGEST:
             raise ValueError("工作台资源校验失败，请重新准备。")
         tree = staging / "studio"
         tree.mkdir()
         with zipfile.ZipFile(archive) as files:
-            for info in files.infolist():
+            infos = files.infolist()
+            for index, info in enumerate(infos):
+                if index % 100 == 0:
+                    progress("unpack", round(index * 100 / len(infos)))
                 if info.is_dir() or not info.filename.startswith(ROOT):
                     continue
                 name = info.filename[len(ROOT):]
@@ -75,6 +84,7 @@ def main():
     # Use the release's own record and health checks when other DSH profiles share this workspace.
     sys.path.insert(0, str(studio / "app"))
     from launcher import existing_instance_info
+    progress("start")
     workspace = base / "workspace"
     workspace.mkdir(mode=0o700, exist_ok=True)
     env = dict(os.environ)
