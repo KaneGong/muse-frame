@@ -103,7 +103,12 @@ def main():
         with socket.socket() as available:
             available.bind(("127.0.0.1", 0))
             port = available.getsockname()[1]
-        with subprocess.Popen([sys.executable, "-u", str(studio / "design/muse-frame-04/beta.py"),
+        entry = studio / "design/muse-frame-04/beta.py"
+        # Embedded Windows Python can omit the script directory from sys.path.
+        # Make the release's module directory explicit on both supported hosts.
+        launcher = ("import os,runpy,sys; entry=sys.argv.pop(1); "
+                    "sys.path.insert(0,os.path.dirname(entry)); runpy.run_path(entry,run_name='__main__')")
+        with subprocess.Popen([sys.executable, "-I", "-u", "-X", "utf8", "-c", launcher, str(entry),
                                "--no-browser", "--data", str(workspace), "--port", str(port)],
                               cwd=studio, env=env, stdout=subprocess.PIPE, text=True) as engine:
             ready = threading.Event()

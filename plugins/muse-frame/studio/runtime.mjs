@@ -19,8 +19,13 @@ async function findPython(home) {
   if (process.resourcesPath) {
     candidates.push(path.join(process.resourcesPath, 'runtime','primary-runtime','dependencies','python',...relativePython));
   }
+  const executableDir = path.dirname(process.execPath);
+  const desktopResources = process.platform === 'darwin'
+    ? path.resolve(executableDir, '..', 'Resources')
+    : path.join(executableDir, 'resources');
+  candidates.push(path.join(desktopResources, 'runtime', 'primary-runtime', 'dependencies', 'python', ...relativePython));
   if (process.platform === 'darwin') {
-    candidates.push(path.join('/Applications/DeepSeek Harness.app/Contents/Resources/runtime/primary-runtime/dependencies/python',...relativePython));
+    candidates.push(path.join('/Applications/DeepSeek Harness.app/Contents/Resources/runtime/primary-runtime/dependencies/python', ...relativePython));
   }
   for (const candidate of candidates) {
     try { await access(candidate); return candidate; } catch {}

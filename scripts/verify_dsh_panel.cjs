@@ -23,7 +23,12 @@ const {chromium} = require('playwright');
     }
     const studio = page.frameLocator('iframe[title="Muse Frame 摄影工作台"]');
     const action = name => studio.locator('[data-action="'+name+'"]').first();
-    await action('connections').waitFor({timeout:45000});
+    try {
+      await action('connections').waitFor({timeout:45000});
+    } catch(error) {
+      console.error('Panel status:',(await page.locator('body').innerText()).slice(-1100));
+      throw error;
+    }
     await action('connections').click();
     const sheet = studio.locator('#sheet');
     for (const provider of ['lovart','libtv','ark']) {

@@ -57,6 +57,9 @@ def cli(resources):
 
 def run(root, package, ui):
     resources = official_resources(root)
+    python = resources / "runtime/primary-runtime/dependencies/python" / ("python.exe" if platform.system() == "Windows" else "bin/python3")
+    probe = subprocess.check_output([str(python), "-I", "-c", "import PIL; print(PIL.__version__)"], text=True).strip()
+    print("Verified DSH-provided Pillow:", probe, flush=True)
     command = cli(resources)
     home = root / "clean-profile"
     env = {**os.environ, "DSH_HOME": str(home), "MF_TEST_LOCAL_MODEL": "local-fixture"}
