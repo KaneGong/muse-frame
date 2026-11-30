@@ -74,7 +74,15 @@ def run(root, package, ui, desktop=False):
         subprocess.run([*desktop_command, "initialize"], env=native_env, check=True, timeout=130)
     profile = "desktop" if desktop else "web"
     subprocess.run([*command, "plugin", "--profile", profile, "add", package], env=env, check=True)
-    installed = home / "profiles" / profile / "node_modules/muse-frame-shot-planner"
+    modules = home / "profiles" / profile / "node_modules"
+    installed = modules / "muse-frame-shot-planner"
+    if not installed.is_dir():
+        # When a catalog installs the repository root, verify its pinned studio dependency.
+        root_manifest = (modules / "muse-frame" / "package.json").resolve(strict=True)
+        resolve_studio = ("const req = require('node:module').createRequire(process.argv[1]);"
+                          "console.log(req.resolve('muse-frame-shot-planner/package.json'))")
+        manifest = subprocess.check_output(["node", "-e", resolve_studio, str(root_manifest)], text=True)
+        installed = Path(manifest.strip()).parent
     data = json.loads((installed / "package.json").read_text(encoding="utf-8"))
     expected = json.loads((Path(__file__).resolve().parents[1] / "plugins/muse-frame/package.json").read_text(encoding="utf-8"))
     if (data["name"], data["version"]) != (expected["name"], expected["version"]):

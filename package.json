@@ -25,5 +25,8 @@
     "dsh.patch.yml",
     "plugins/muse-frame/dsh.mjs",
     "plugins/muse-frame/skills/shot-planner/SKILL.md"
-  ]
+  ],
+  "dependencies": {
+    "muse-frame-shot-planner": "0.8.0"
+  }
 }
