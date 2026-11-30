@@ -36,6 +36,13 @@ jobs:
           set -eu
           candidate="$PUBLIC_PACKAGE"
           if [ -z "$candidate" ]; then
+            version=$(node -p "require('./plugins/muse-frame/package.json').version")
+            tag="dsh-v$version"
+            if git fetch --quiet --no-tags --depth=1 origin "refs/tags/$tag" && git diff --quiet FETCH_HEAD HEAD -- plugins/muse-frame scripts/pack_dsh_studio.py; then
+              candidate="https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/muse-frame-shot-planner-$version.tgz"
+            fi
+          fi
+          if [ -z "$candidate" ]; then
             python scripts/pack_dsh_studio.py --output dist
             candidate=$(python -c "from pathlib import Path; print(next(Path('dist').glob('*.tgz')).resolve())")
           fi

@@ -13,8 +13,6 @@ import subprocess
 import sys
 import tempfile
 import threading
-import time
-import urllib.request
 
 VERSION = "0.2.2-rc.5"
 PAYLOADS = {
@@ -71,7 +69,15 @@ def run(root, package, ui):
     if not list((installed / "studio").glob("Muse-Frame-*-source.zip")):
         raise ValueError("Public package is missing the bundled studio")
     overlay = root / "test-route.yml"
-    overlay.write_text("""- id: llm-pi-ai
+    # The DSH Web profile models an existing DSH user's workspace. The host's optional
+    # chat-key tutorial is unrelated to the plugin; the normal authenticated transport is used.
+    overlay.write_text("""- id: ui-settings-models
+  config:
+    credentialOnboarding: false
+- id: ui-settings-general
+  config:
+    welcomeNoticeVersion: 2026-09-28.1
+- id: llm-pi-ai
   config:
     providers:
       mf-local:

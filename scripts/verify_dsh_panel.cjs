@@ -14,7 +14,13 @@ const {chromium} = require('playwright');
     const welcome = page.getByRole('button', {name:/^(继续|Continue)$/});
     await welcome.first().waitFor({timeout:3500}).catch(() => {});
     if (await welcome.first().isVisible()) await welcome.first().click();
-    await sidebar.click({timeout:12000});
+    try {
+      await sidebar.click({timeout:16000});
+    } catch (error) {
+      const dialogs = await page.getByRole('dialog').allTextContents();
+      console.error('New QA profile dialogs:', dialogs.map(text => text.slice(0,380)));
+      throw error;
+    }
     const studio = page.frameLocator('iframe[title="Muse Frame 摄影工作台"]');
     const action = name => studio.locator('[data-action="'+name+'"]').first();
     await action('connections').waitFor({timeout:45000});
