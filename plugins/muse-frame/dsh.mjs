@@ -16,9 +16,16 @@ const skill = {
 };
 
 export function apply(ctx) {
+  registerPlanner(ctx);
+}
+
+export function registerPlanner(ctx, hostInstructions = '') {
   ctx.skills.registerProvider(() => ({
     name,
     list: async () => [{...skill, locator, rank: 0}],
-    get: async () => ({...skill, content: await readFile(locator, 'utf8')}),
+    get: async () => {
+      const content = await readFile(locator, 'utf8');
+      return {...skill, content: hostInstructions ? content + '\n\n' + hostInstructions : content};
+    },
   }));
 }

@@ -9,8 +9,8 @@
       "name": "muse-frame-shot-planner",
       "title": "Muse Frame",
       "description": {
-        "en": "Draft portrait shot lists and extraction prompts for outfit, pose and environment references in Muse Frame.",
-        "zh": "编排人像镜头，为服装展示板、空手姿态线稿和无人环境图准备提取提示词。"
+        "en": "Open the Muse Frame studio inside DSH to connect an image provider, upload photos and save outfit, pose and environment references.",
+        "zh": "在 DSH 中打开 Muse Frame，连接绘图平台，上传照片，生成服装、姿态和环境参考图并存入图库。"
       },
       "author": "KaneGong",
       "homepage": "https://github.com/KaneGong/muse-frame/blob/main/docs/agent-plugins.md",
@@ -19,6 +19,17 @@
         "directory": "plugins/muse-frame"
       },
       "versions": [
+        {
+          "version": "0.8.0",
+          "publishTimestamp": 1796030094,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/KaneGong/muse-frame",
+            "commit": "2ccc2840176d35558db1c93be110dc9ac406f74e",
+            "path": "plugins/muse-frame"
+          },
+          "engines": {}
+        },
         {
           "version": "0.7.0",
           "publishTimestamp": 1796019997,
