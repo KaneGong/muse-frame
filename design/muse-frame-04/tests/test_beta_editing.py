@@ -81,11 +81,16 @@ class EditingTests(unittest.TestCase):
         self.assertEqual(payload['design']['parentOutputId'], 'uploaded-test')
 
     def test_pose_extraction_uses_one_source_and_keeps_the_pose_result_distinct(self):
+        self.check_extraction('pose-reference', '双手留空，保留坐靠椅子的姿态。', '姿态参考')
+
+    def test_scene_extraction_uses_one_source_and_keeps_the_scene_result_distinct(self):
+        self.check_extraction('scene-reference', '移除人物及随身物品，按原透视补全椅面。', '环境参考')
+
+    def check_extraction(self, kind, note, title):
         self.upload_source()
-        note = '双手留空，保留坐靠椅子的姿态。'
         self.request['shots'][0]['prompt'] = note
-        self.request['edit'] = {'kind': 'pose-reference'}
-        for change in ({'count': 2}, {'edit': {'kind': 'pose-reference', 'references': []}}):
+        self.request['edit'] = {'kind': kind}
+        for change in ({'count': 2}, {'edit': {'kind': kind, 'references': []}}):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 enqueue_shots(self.app, {**self.request, **change}, review=True)
         review = enqueue_shots(self.app, self.request, review=True)
@@ -101,7 +106,7 @@ class EditingTests(unittest.TestCase):
         self.assertEqual((payload['mode'], payload['refs'], payload['prompt']), ('edit', [original['assetId']], note))
         design = payload['design']
         self.assertEqual((design['editKind'], design['title'], design['parentOutputId']),
-                         ('pose-reference', '原图 · 姿态参考', 'uploaded-test'))
+                         (kind, '原图 · ' + title, 'uploaded-test'))
 
     def test_invalid_edit_does_not_register_job(self):
         self.upload_source()

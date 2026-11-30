@@ -213,7 +213,7 @@ export function createNativeTasks(context) {
       return;
     }
     const next=key==='model'?{platform,model:element.value}:{...draft,[key]:element.value};
-    if (inDialog && key==='model' && extractionSettings?.type==='pose' && editTarget.width && editTarget.height) {
+    if (inDialog && key==='model' && ['pose','scene'].includes(extractionSettings?.type) && editTarget.width && editTarget.height) {
       next.ratio=uploadRatio(editTarget.width,editTarget.height);
     }
     if (!available(next)) throw Error(tr("请从当前绘图平台的常用模型中选择"));

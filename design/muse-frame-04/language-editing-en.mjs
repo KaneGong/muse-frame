@@ -1,4 +1,9 @@
 export const editingEnglish = {
+'预设场景':'Preset scenes','本机环境图':'Local environment images',
+'提取环境参考图':'Extract an environment reference','环境参考图提取':'Environment extraction',
+'移除人物和随身物品，补全遮挡，保留空间、家具和原有光线。':'Remove people and their belongings and fill the background while preserving the space, furniture and lighting.',
+'搜索环境图名称':'Search environment images by name','还没有本机环境图':'No local environment images yet',
+'请从工作首页选择人物原图提取环境参考':'Select a portrait from the home screen to extract an environment reference.',
 '使用当前默认提示词':'Use current default prompt',
 '提取姿态参考图':'Extract a pose reference','姿态参考图提取':'Pose extraction',
 '从人物照片生成一张双手留空的素体线稿，保留姿态与必要的椅子支撑。':'Create an empty-handed mannequin drawing from the portrait, keeping the pose and any supporting chair.',

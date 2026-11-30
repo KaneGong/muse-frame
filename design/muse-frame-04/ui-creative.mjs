@@ -270,7 +270,10 @@ export function createCreativeUI(context){
     const intro=localRuntime?(canDescribe?tr("选择一张场景图，也可以用文字描述这组照片的环境。"):
       tr("选一张场景图。采用后会随这组照片发送。人物动作在左侧姿态参考里选择。")):
       tr("先找适合拍摄用途的空间，再挑具体的背景变化。预设示例用于选景。");
-    openDialog(tr("选择场景"),`<div class="selector-intro"><p>${intro}</p></div>${selectorTools('spaces',filters.spaces,categoriesFor('spaces'),{placeholder:tr("例如：咖啡店、街角、纯色背景"),categoryLabel:tr("空间分类")})}${purposeTabs('creative-space-goal',filters.spaces.goal)}<div id="creative-spaces-results">${spaceResults()}</div>`,
+    const sources=document.body.dataset.studio==='1'?`<div class="dialog-tabs" role="group" aria-label="${tr('素材来源')}">
+      ${button(tr('预设场景'),'creative-spaces','aria-pressed="true"','dialog-tab active')}
+      ${button(tr('本机素材'),'gallery','data-kind="scene" aria-pressed="false"','dialog-tab')}</div>`:'';
+    openDialog(tr("选择场景"),`${sources}<div class="selector-intro"><p>${intro}</p></div>${selectorTools('spaces',filters.spaces,categoriesFor('spaces'),{placeholder:tr("例如：咖啡店、街角、纯色背景"),categoryLabel:tr("空间分类")})}${purposeTabs('creative-space-goal',filters.spaces.goal)}<div id="creative-spaces-results">${spaceResults()}</div>`,
       button(tr("上传场景图"),'upload-environment')+(!localRuntime||canDescribe?button(tr("自己描述环境"),'creative-custom-space'):'')+button(tr("返回拍摄"),'close'),'wide');
   }
 

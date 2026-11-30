@@ -80,11 +80,15 @@ export function bindReferenceSpace(state,shootId,spaceId,variantId,manualChoice=
   if(!state.assets.some(asset=>asset.id===id))state.assets.push({
     id,type:'reference',name,image:visual.src,thumb:visual.thumb,source:'预设场景原图'
   });
+  return bindSceneImage(state,sh.id,id,{choice:{spaceId:space.id,variantId:variant.id},description:variant.scene,manualChoice});
+}
+export function bindSceneImage(state,shootId,id,{choice=null,description='',manualChoice=true}={}){
+  const sh=M.findShoot(state,shootId),image=find(state.assets,id,'场景图');
   sh.refs=sh.refs.filter(item=>item.role!=='环境');
   M.adoptAsset(state,sh.id,id,'环境');
-  sh.environmentChoice={spaceId:space.id,variantId:variant.id};
-  sh.environmentName=name;
-  sh.environment=variant.scene;
+  sh.environmentChoice=choice;
+  sh.environmentName=image.name;
+  sh.environment=description;
   sh.scenePreset=null;
   sh.creativeManual||={};
   sh.creativeManual.environment=manualChoice;

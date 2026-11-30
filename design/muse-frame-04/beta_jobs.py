@@ -16,6 +16,7 @@ from beta_edit import EDIT_LIMIT, prepare_edit, save_edit_reference, scoped_sour
 import studio_prompt
 
 ANGLES = {"front": "正面", "back": "背面", "detail": "细节"}
+EXTRACTION_TITLES = {"outfit-reference": "服装参考", "pose-reference": "姿态参考", "scene-reference": "环境参考"}
 REFERENCE_ERRORS = {
     "face": "无法读取人物参考原图。请返回拍摄重新选择或上传。",
     "body": "无法读取身形参考原图。请返回拍摄重新选择或上传。",
@@ -203,9 +204,9 @@ def enqueue_shots(app, request, *, review=False):
         edit = request.get("edit", {})
         extraction = edit.get("kind") if isinstance(edit, dict) else None
         if extraction is not None:
-            if extraction not in ("outfit-reference", "pose-reference") or set(edit) != {"kind"}:
+            if not isinstance(extraction, str) or extraction not in EXTRACTION_TITLES or set(edit) != {"kind"}:
                 raise ValueError("修图设置无效")
-            reference_title = "姿态参考" if extraction == "pose-reference" else "服装参考"
+            reference_title = EXTRACTION_TITLES[extraction]
             if shoot["purpose"] == "merchant":
                 raise ValueError("请从工作首页选择人物原图提取" + reference_title)
         entry = next((o for o in draft["outputs"] if o["id"] == output_id and o["shootId"] == shoot["id"]
@@ -343,7 +344,7 @@ def enqueue_shots(app, request, *, review=False):
                 saved = store.asset(previous["asset_id"], pid)
             else:
                 try:
-                    extracted = role in ("outfit", "pose") and asset.get("sourceOutputId")
+                    extracted = role in ("outfit", "pose", "scene") and asset.get("sourceOutputId")
                     limit = EDIT_LIMIT if extracted else 16 * 1024 * 1024
                     saved = app.upload(asset["name"], role, encoded, pid, limit=limit, metadata={"design_ref_digest": digest})
                 except ValueError as error:

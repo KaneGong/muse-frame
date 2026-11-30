@@ -72,6 +72,24 @@ test('binding a preset scene image changes only the shared scene source',()=>{
  assert.doesNotMatch(sh.environment,/背景适度柔化|主体清楚突出/);
 });
 
+test('a local environment image replaces the previous scene and its text across the shoot',()=>{
+ const {s,sh}=setup();
+ C.bindReferenceSpace(s,sh.id,'cafe','light');
+ const otherRefs=sh.refs.filter(ref=>ref.role!=='环境');
+ const frames=structuredClone(sh.shots);
+ s.assets.push({id:'scene-result',type:'reference',referenceRole:'环境',name:'无人书店'});
+ sh.environmentMode='text';
+ sh.environment='旧环境描述';
+ for(let i=0;i<2;i++)C.bindSceneImage(s,sh.id,'scene-result');
+ assert.deepEqual(sh.refs,[...otherRefs,{assetId:'scene-result',role:'环境'}]);
+ assert.deepEqual(sh.shots,frames);
+ assert.equal(sh.environmentChoice,null);
+ assert.equal(sh.environmentMode,undefined);
+ assert.equal(sh.environment,'');
+ assert.equal(sh.environmentName,'无人书店');
+ assert.equal(sh.creativeManual.environment,true);
+});
+
 test('clearing all framing fields stays cleared when a new pose is selected',()=>{
  const {s,sh}=setup(),frame=M.activeShots(sh)[0];
  s.assets.push({id:'pose-mock',type:'pose',name:'斜侧坐姿',angle:'俯视'});
