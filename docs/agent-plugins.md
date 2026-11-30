@@ -27,7 +27,13 @@ https://raw.githubusercontent.com/KaneGong/muse-frame/main/plugins/dsh-index.jso
 dsh plugin --profile web add https://github.com/KaneGong/muse-frame/releases/download/v0.7.0/muse-frame-shot-planner-0.7.0.tgz
 ```
 
-如使用 npm 包名安装，可在 npm 版本页核对当前可用版本。DSH 社区各自审核、更新目录。先前的社区审核固定在提交 `7a19047`。[npm 版本](https://www.npmjs.com/package/muse-frame-shot-planner?activeTab=versions) · [Awesome DSH Plugin](https://awesome-dsh-plugin.com/) · [DSH 社区目录](https://plugin.dshdesk.com/) · [历史审核回执](https://github.com/majiayu000/dsh-plugin-registry/issues/138#issuecomment-7090968404)
+也可在 DSH 桌面「安装第三方插件」输入 `muse-frame-shot-planner@0.7.0`，安装后选择「立即启用」。在 DSH Web 运行：
+
+```sh
+dsh plugin --profile web add muse-frame-shot-planner@0.7.0
+```
+
+0.7.0 的公开 npm 包已在新的 DSH Web 环境验证安装。两份社区目录分别处理这次更新。[npm 0.7.0](https://www.npmjs.com/package/muse-frame-shot-planner/v/0.7.0) · [Awesome DSH Plugin 更新](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/20009) · [DSH 社区目录更新](https://github.com/majiayu000/dsh-plugin-registry/issues/160)
 
 ## 导入镜头计划
 
@@ -35,6 +41,6 @@ dsh plugin --profile web add https://github.com/KaneGong/muse-frame/releases/dow
 
 ## English
 
-Use the Codex marketplace commands above, or install the standalone archive in DeepSeek Harness. In DSH Desktop, open **Plugins → Discover**, enable custom plugin markets if needed, add the project index above, search for Muse Frame and enable version 0.7.0. The [npm version list](https://www.npmjs.com/package/muse-frame-shot-planner?activeTab=versions) and the community catalogs track their own publication status.
+Use the Codex marketplace commands above, or install the standalone archive in DeepSeek Harness. In DSH Desktop, open **Plugins → Discover**, enable custom plugin markets if needed, add the project index above, search for Muse Frame and enable version 0.7.0. The npm command above installs the verified [0.7.0 package](https://www.npmjs.com/package/muse-frame-shot-planner/v/0.7.0). The two community update requests are linked above.
 
 Ask for a portrait shot list to review and import, or request a reference extraction prompt. For example, ask for an empty-handed pose drawing of a sitter while removing their book and the stairs. Open **Extract a pose reference** in Muse Frame, choose the photo, review the prompt and model, then confirm. Save the result to the pose gallery and select a new environment in your shoot. Outfit boards and empty environments follow the same process. The desktop handles image generation and gallery writes. ChatGPT public directory submission remains on hold.
