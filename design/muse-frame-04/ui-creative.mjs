@@ -326,15 +326,15 @@ export function createCreativeUI(context){
     return target[{mood:'moodId',framing:'framingId',expression:'expressionId'}[picker.kind]]||null;
   }
 
-  function openPicker(kind,field,scope,presetOnly=false){
+  function openPicker(kind,field,scope,presetOnly=false,fast=false){
     picker=pickerConfig(kind,field,scope);filters[picker.key]||=createFilters();picker.selectedId=pickerCurrent();picker.mode='preset';
-    if(kind==='framing'){picker.framingView='all';filters[picker.key]=createFilters();filters[picker.key].limit=FRAMINGS.length;}
+    if(kind==='expression'){filters[picker.key].limit=EXPRESSIONS.length;}if(kind==='framing'){picker.framingView='all';filters[picker.key]=createFilters();filters[picker.key].limit=FRAMINGS.length;}
     if(kind==='detail'){
       const target=picker.scope==='shot'?shot():current(),chosen=target.options?.[field];
       picker.draft=getUI().customDrafts[detailDraftKey()]??(chosen?.source==='custom'?chosen.value:'');
       const selection=optionSelection(current(),picker.scope==='shot'?shot():null,field);
       picker.presetOnly=presetOnly;
-      picker.mode=!presetOnly&&OPTION_MODES[selection.mode]?selection.mode:'preset';
+      picker.mode=fast?'preset':!presetOnly&&OPTION_MODES[selection.mode]?selection.mode:'preset';
     }
     showPicker();
   }
@@ -457,7 +457,7 @@ export function createCreativeUI(context){
       case 'creative-camera-clear':setOption(state(),current().id,shot().id,'angle','','不写入','cleared');save();render();return true;
       case 'creative-more':openPicker(el.dataset.kind);return true;
       case 'creative-framing-tab':picker.framingView=el.dataset.view==='all'?'all':'common';showPicker();return true;
-      case 'creative-detail':openPicker('detail',id,el.dataset.scope);return true;
+      case 'creative-detail':openPicker('detail',id,el.dataset.scope,false,!!el.dataset.fast);return true;
       case 'creative-quick-color':openPicker('detail','color','shot',true);return true;
       case 'creative-picker-mode':{
         picker.mode=el.dataset.mode;
@@ -538,5 +538,5 @@ export function createCreativeUI(context){
     if(el.dataset.creativeCategory){const key=el.dataset.creativeCategory;filters[key].category=el.value;filters[key].limit=12;refreshResults(key);return true;}
     return false;
   }
-  return {summary,groupControls,frameControls,quickControls,openPlans,openPortraitSample(){newPlan=true;previewPlan('portrait');},openSpaces,handleAction,handleInput,handleChange};
+  return {previewNew(id){newPlan=true;previewPlan(id)},summary,groupControls,frameControls,quickControls,openPlans,openPortraitSample(){newPlan=true;previewPlan('portrait');},openSpaces,handleAction,handleInput,handleChange};
 }

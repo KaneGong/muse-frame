@@ -79,6 +79,7 @@ class App(Features,Retouch):
     def connect(self):
         if EDITION!="standalone" and self.agent_channel.settings.get("enabled"):raise ValueError("当前使用外部 Agent，请在连接设置中启动执行器，或先停用 Agent 接入")
         if self.connecting:return
+        self.schemas={}
         self.connecting=True
         self.connect_token=getattr(self,'connect_token',0)+1;token=self.connect_token
         # A platform switch can happen while this attempt is still waiting on the
@@ -196,14 +197,27 @@ class App(Features,Retouch):
         if state!='connected' and not Path(tok).is_file():
             issues.append({'level':'warn','title':'尚未完成授权','message':'本机没有找到 '+platforms.name(self.platform)+' 的授权','fix':'点击「授权登录」在浏览器完成一次授权'})
         return {'ok':not any(i.get('level')=='error' for i in issues),'issues':issues,'connection':self.status}
+    def libtv_login_status(self):
+        return dict(getattr(self,'libtv_status',{'state':'idle'}))
     def start_libtv_login(self):
-        import threading
         from libtv_direct import login
-        def run():
-            try:login()
-            except Exception as error:print('[libtv] login:',error,flush=True)
-        threading.Thread(target=run,daemon=True).start()
-        return {'started':True,'note':'已在浏览器打开 LibTV 授权页；完成后点“连接”即可。'}
+        with self.lovart_login_lock:
+            if self.platform!='libtv':
+                raise ValueError('请先切换到 LibTV。')
+            if self.libtv_login_status()['state']=='waiting':
+                return {'started':False,**self.libtv_login_status()}
+            self.libtv_status={'state':'waiting','message':'等待浏览器授权，完成后将自动连接 LibTV。'}
+            def run():
+                try:
+                    login()
+                    if self.platform=='libtv':
+                        self.bridge.close()
+                        self.connect()
+                    self.libtv_status={'state':'authorized','message':'LibTV 授权完成。'}
+                except Exception:
+                    self.libtv_status={'state':'failed','message':'未完成 LibTV 授权，请检查浏览器授权页及网络后重新授权。'}
+            threading.Thread(target=run,daemon=True).start()
+            return {'started':True,**self.libtv_login_status()}
     def vision_state(self):
         import vision_direct
         return {'vision':vision_direct.describe(self.store.root),'edition':EDITION}
@@ -1126,6 +1140,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self.send(app.vision_state())
             if path=='/api/diagnose':return self.send(app.diagnose())
             if path=='/api/platform':return self.send(app.platform_state())
+            if path=='/api/libtv-login':return self.send(app.libtv_login_status())
             if path=='/api/lovart-login':return self.send(app.lovart_login_status())
             if path=='/api/state':
                 _sel=app.model_selection().get(getattr(app,'platform','lovart'))

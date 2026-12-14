@@ -394,6 +394,14 @@ def enqueue_shots(app, request, *, review=False):
                 shoot, shot, refs, pose, product, ANGLES[angle] if product else "",
                 notes=notes, camera_choice=camera_choices.get(shot["id"]), direction=direction,
             )
+            if item.get("studioRoles") is not None and not notes.get("cameraConflict") and not camera_choices.get(shot["id"]):
+                if item["studioRoles"] != ordered_roles(refs):
+                    raise ValueError("预览图和发送图顺序不一致，请重新检查参考图。")
+                text = item.get("prompt")
+                if not isinstance(text,str) or not text.strip() or len(text)>16000:
+                    raise ValueError("请检查拍摄提示词的长度与内容。")
+                prompt = text.strip()
+                fields["studioStyle"] = "摄影工作台"
             ratio = params["aspect_ratio"].split(":")
             if (shot.get("framingId") == "wide-person" and (variant != studio_prompt.VARIANT or
                     studio_prompt.coverage_for(fields["shot"]) == "environment") and len(ratio) == 2

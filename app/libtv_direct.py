@@ -226,8 +226,11 @@ def login(timeout=None):
     class Callback(BaseHTTPRequestHandler):
         def do_GET(self):
             query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            if urllib.parse.urlparse(self.path).path!='/callback' or query.get('state') != [state]:
+                self.send_error(400)
+                return
             captured.update({k: v[0] for k, v in query.items()})
-            body = '<html><meta charset="utf-8"><body style="font:16px -apple-system;padding:48px"><h2>LibTV 授权完成</h2><p>可以关闭此页面。</p></body></html>'
+            body = '<html><meta charset="utf-8"><body style="font:16px -apple-system;padding:48px"><h2>已收到 LibTV 授权响应</h2><p>请回到工作台查看连接结果。</p></body></html>'
             raw = body.encode('utf-8')
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')

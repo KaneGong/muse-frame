@@ -172,7 +172,7 @@ class BetaHandler(PrototypeHandler, StudioHandler):
             if epoch:
                 capability += f' data-workspace-epoch="{epoch}"'
             html = ui_html("index.html", ("style.css", "photo-tools.css", "editing.css", "studio.css", "app.mjs")).replace(
-                "<body>", f'<body data-runtime="local" data-studio="1" data-ui-prefix="{UI_PREFIX}" data-ui-version="{VERSION}" data-ui-build="{escape(source_build())}"{capability}>', 1
+                "<body>", f'<body data-runtime="local" data-studio="1" data-photography-ui="1" data-ui-prefix="{UI_PREFIX}" data-ui-version="{VERSION}" data-ui-build="{escape(source_build())}"{capability}>', 1
             )
             return self.send_data(html.encode(), "text/html; charset=utf-8")
         if path == "/api/design-workspace":

@@ -1,3 +1,4 @@
+import {moments} from './shooting.mjs';
 // Design06 catalog: stable identities with restored locations and verified scene capabilities.
 import {TONES,CAMERA_ANGLES} from './photographic-options.mjs';
 import * as B from './creative-base.mjs';
@@ -25,5 +26,5 @@ export const MOODS=[...B.MOODS.map(m=>({...m,category:moodCats[m.id],featured:tr
 const framingCats={full:'product',person:'person',place:'context',detail:'product',cover:'layout'};
 export const FRAMINGS=[...B.FRAMINGS.map(f=>({...f,category:framingCats[f.id],featured:true,tags:[f.name]})),...EXTRA_FRAMINGS].map(f=>({...f,categoryLabel:cats(FRAMING_CATEGORIES,f.category)})).map(readableTags);
 const expressionCats={smile:'friendly',calm:'calm',away:'calm',focus:'candid',candid:'candid'};
-export const EXPRESSIONS=[...B.EXPRESSIONS.map(e=>({...e,summary:e.options.expression,category:expressionCats[e.id],featured:true,tags:[e.name]})),...EXTRA_EXPRESSIONS].map(e=>({...e,categoryLabel:cats(EXPRESSION_CATEGORIES,e.category)})).map(readableTags);
+export const EXPRESSIONS=[...B.EXPRESSIONS.map(e=>({...e,summary:e.options.expression,category:expressionCats[e.id],featured:true,tags:[e.name]})),...EXTRA_EXPRESSIONS,...moments].map(e=>({...e,categoryLabel:cats(EXPRESSION_CATEGORIES,e.category)})).map(readableTags);
 export const {GOAL_NAMES,ACTION_NAMES,RELATIONS}=B;

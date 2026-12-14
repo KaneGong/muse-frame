@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.0 · 2026-12-14
+
+- Start a portrait series, a product shoot or a retouch from Home. Recent shoots and reference galleries are one click away.
+- Reuse a subject, outfit and location across shots. Change pose, framing and expression for a cover image, full-length look and profile photo.
+- Preview the assembled prompt alongside numbered references and setting conflicts. Switch to a handwritten prompt without losing the preset draft.
+- Filter references by source, review changed product angles and follow LibTV sign-in progress inside the studio.
+
+The redesigned studio is available in Simplified Chinese. English keeps the classic layout. Switch languages from the English Home screen or the Chinese 更多 menu. Both use the same desktop workspace.
+
 ## 0.7.0 · 2026-11-30
 
 - From Home, upload a portrait to extract a seven-view outfit board, an empty-handed pose drawing or an empty environment. Environment extraction removes people and their belongings and fills occluded areas using the existing furniture, light and perspective. Save the chosen result to the matching local gallery for reuse in another shoot.

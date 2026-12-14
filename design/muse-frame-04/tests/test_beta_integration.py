@@ -262,6 +262,17 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(payload["prompt"], preview["shots"][0]["prompt"])
         self.assertFalse(payload["prompt_contract"]["reference_roles"]["scene"])
 
+    def test_photography_review_requires_the_preview_binding_order(self):
+        item = self.request["shots"][0]
+        item["studioRoles"] = ["outfit", "face"]
+        self.request["bodyFromFace"] = False
+        with self.assertRaisesRegex(ValueError, "顺序不一致"):
+            enqueue_shots(self.app, self.request, review=True)
+        item["studioRoles"] = ["face", "outfit"]
+        review = enqueue_shots(self.app, self.request, review=True)
+        self.assertEqual(review["shots"][0]["prompt"], item["prompt"])
+        self.assertEqual(self.app.store.jobs(), [])
+
     def test_four_photo_preview_matches_registration_without_reusing_face(self):
         media = self.saved["media"][0]
         for asset in self.state["assets"]:
